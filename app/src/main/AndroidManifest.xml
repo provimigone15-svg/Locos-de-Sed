@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Permisos necesarios -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name=".LocosDeSedApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.LocosDeSed"
+        tools:targetApi="31">
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyBBQ8MfgGGYt2RAh3hWnteJENYfzp-LJow" />
+
+        <!-- Splash Screen como Activity Principal -->
+        <activity
+            android:name=".ui.activities.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.LocosDeSed">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Main Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.activities.OrderDetailActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Product Activities -->
+        <activity
+            android:name=".ui.activities.AddEditProductActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.activities.BarcodeScannerActivity"
+            android:screenOrientation="portrait" />
+
+        <!-- Combo Activities -->
+        <activity
+            android:name=".ui.activities.AddEditComboActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Order Activities -->
+        <activity
+            android:name=".ui.activities.CreateOrderActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Supplier Activities -->
+        <activity
+            android:name=".ui.activities.SuppliersActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Purchase Activities -->
+        <activity
+            android:name=".ui.activities.PurchasesActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Waste Activities -->
+        <activity
+            android:name=".ui.activities.WastesActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Cash Register Activities -->
+        <activity
+            android:name=".ui.activities.CashRegisterActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Delivery Zone Activities -->
+        <activity
+            android:name=".ui.activities.DeliveryZonesActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Settings Activity -->
+        <activity
+            android:name=".ui.activities.SettingsActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.activities.AddPurchaseActivity"
+            android:parentActivityName=".ui.activities.PurchasesActivity" />
+
+        <activity
+            android:name=".ui.activities.TransactionsActivity"
+            android:parentActivityName=".ui.activities.CashRegisterActivity" />
+
+        <activity
+            android:name=".ui.activities.InventoryValuationActivity"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- File Provider -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+
+        </provider>
+
+    </application>
+
+</manifest>

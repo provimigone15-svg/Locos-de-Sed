@@ -1,0 +1,159 @@
+<resources>
+    <string name="app_name">Locos de Sed</string>
+
+    <!-- Navigation -->
+    <string name="nav_inventory">Inventario</string>
+    <string name="nav_combos">Combos</string>
+    <string name="nav_orders">Comandas</string>
+    <string name="nav_cash">Caja</string>
+
+    <!-- Common -->
+    <string name="add">Agregar</string>
+    <string name="edit">Editar</string>
+    <string name="delete">Eliminar</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="confirm">Confirmar</string>
+    <string name="search">Buscar</string>
+
+    <!-- Product -->
+    <string name="product_name">Nombre del Producto</string>
+    <string name="product_stock">Stock</string>
+    <string name="product_barcode">Código de Barras</string>
+    <string name="product_cost_price">Precio de Costo</string>
+    <string name="product_sale_price">Precio de Venta</string>
+    <string name="product_profit">Ganancia</string>
+    <string name="product_profit_percentage">% Ganancia</string>
+    <string name="add_product">Agregar Producto</string>
+    <string name="edit_product">Editar Producto</string>
+    <string name="add_stock">Agregar Stock</string>
+    <string name="subtract_stock">Descontar Stock</string>
+    <string name="scan_barcode">Escanear Código</string>
+    <string name="take_photo">Tomar Foto</string>
+    <string name="select_photo">Seleccionar Foto</string>
+
+    <!-- Combo -->
+    <string name="combo_name">Nombre del Combo</string>
+    <string name="combo_price">Precio del Combo</string>
+    <string name="add_combo">Agregar Combo</string>
+    <string name="edit_combo">Editar Combo</string>
+    <string name="available_units">Unidades Disponibles</string>
+    <string name="combo_products">Productos del Combo</string>
+    <string name="add_product_to_combo">Agregar Producto al Combo</string>
+    <string name="quantity">Cantidad</string>
+
+    <!-- Order -->
+    <string name="new_order">Nueva Comanda</string>
+    <string name="order_items">Items de la Comanda</string>
+    <string name="add_item">Agregar Item</string>
+    <string name="total">Total</string>
+    <string name="total_profit">Ganancia Total</string>
+    <string name="complete_order">Finalizar Comanda</string>
+
+    <!-- Messages -->
+    <string name="error_empty_fields">Por favor completa todos los campos</string>
+    <string name="error_invalid_price">Precio inválido</string>
+    <string name="success_saved">Guardado exitosamente</string>
+    <string name="confirm_delete">¿Estás seguro de eliminar este elemento?</string>
+    <string name="order_completed">Comanda finalizada exitosamente</string>
+    <string name="barcode_scanned">Código escaneado</string>
+    <string name="product_not_found">Producto no encontrado</string>
+    <string name="camera_permission_required">Se requiere permiso de cámara</string>
+
+    <!-- Búsqueda -->
+    <string name="search_products">Buscar productos...</string>
+    <string name="no_results">No se encontraron resultados</string>
+
+    <!-- Stock Alerts -->
+    <string name="low_stock">Stock Bajo</string>
+    <string name="critical_stock">Stock Crítico</string>
+    <string name="stock_alert">Alerta de Stock</string>
+    <string name="min_stock">Stock Mínimo</string>
+    <string name="critical_stock_level">Stock Crítico</string>
+
+    <!-- Order Status -->
+    <string name="status_pending">PENDIENTE</string>
+    <string name="status_in_transit">EN CAMINO</string>
+    <string name="status_delivered">ENTREGADO</string>
+    <string name="status_cancelled">CANCELADO</string>
+    <string name="change_status">Cambiar Estado</string>
+
+    <!-- Customer Info -->
+    <string name="customer_name">Nombre del Cliente</string>
+    <string name="customer_address">Dirección</string>
+    <string name="customer_phone">Teléfono</string>
+    <string name="delivery_cost">Costo de Envío</string>
+    <string name="delivery_zone">Zona de Entrega</string>
+    <string name="select_zone">Seleccionar Zona</string>
+    <string name="total_to_pay">Total a Pagar</string>
+
+    <!-- Suppliers -->
+    <string name="suppliers">Proveedores</string>
+    <string name="add_supplier">Agregar Proveedor</string>
+    <string name="edit_supplier">Editar Proveedor</string>
+    <string name="supplier_name">Nombre del Proveedor</string>
+    <string name="supplier_phone">Teléfono</string>
+    <string name="supplier_email">Email</string>
+    <string name="supplier_address">Dirección</string>
+    <string name="supplier_notes">Notas</string>
+
+    <!-- Purchases -->
+    <string name="purchases">Compras</string>
+    <string name="add_purchase">Registrar Compra</string>
+    <string name="purchase_date">Fecha de Compra</string>
+    <string name="invoice_number">N° de Factura</string>
+    <string name="select_supplier">Seleccionar Proveedor</string>
+    <string name="purchase_total">Total de Compra</string>
+
+    <!-- Wastes -->
+    <string name="wastes">Mermas</string>
+    <string name="add_waste">Registrar Merma</string>
+    <string name="waste_reason">Motivo</string>
+    <string name="reason_broken">Roto</string>
+    <string name="reason_expired">Vencido</string>
+    <string name="reason_lost">Perdido</string>
+    <string name="reason_other">Otro</string>
+    <string name="cost_loss">Pérdida Económica</string>
+
+    <!-- Cash Register -->
+    <string name="cash_register">Caja</string>
+    <string name="open_register">Abrir Caja</string>
+    <string name="close_register">Cerrar Caja</string>
+    <string name="opening_balance">Fondo Inicial</string>
+    <string name="closing_balance">Cierre de Caja</string>
+    <string name="total_cash">Efectivo</string>
+    <string name="total_card">Tarjeta</string>
+    <string name="total_transfer">Transferencia</string>
+    <string name="total_expenses">Gastos</string>
+    <string name="add_expense">Agregar Gasto</string>
+    <string name="payment_method">Método de Pago</string>
+    <string name="cash">Efectivo</string>
+    <string name="card">Tarjeta</string>
+    <string name="transfer">Transferencia</string>
+
+    <!-- Delivery Zones -->
+    <string name="delivery_zones">Zonas de Entrega</string>
+    <string name="add_zone">Agregar Zona</string>
+    <string name="zone_name">Nombre de Zona</string>
+    <string name="base_cost">Costo Base</string>
+    <string name="max_distance">Distancia Máxima (km)</string>
+
+    <!-- Map -->
+    <string name="show_map">Ver en Mapa</string>
+    <string name="select_location">Seleccionar Ubicación</string>
+
+    <!-- Dark Mode -->
+    <string name="dark_mode">Modo Oscuro</string>
+    <string name="theme">Tema</string>
+    <string name="light_mode">Modo Claro</string>
+    <string name="system_default">Por Defecto del Sistema</string>
+
+    <!-- Print -->
+    <string name="print_order">Imprimir Comanda</string>
+    <string name="print">Imprimir</string>
+
+    <!-- Menu -->
+    <string name="settings">Configuración</string>
+    <string name="more">Más</string>
+    <string name="nav_more">Más</string>
+</resources>
