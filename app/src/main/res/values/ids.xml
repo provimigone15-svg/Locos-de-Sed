@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="layoutSyncStatus" type="id"/>
+    <item name="iconSyncStatus" type="id"/>
+    <item name="textSyncStatus" type="id"/>
+    <item name="textLastSync" type="id"/>
+    <item name="textPendingSync" type="id"/>
+    <item name="syncBadge" type="id"/>
+</resources>

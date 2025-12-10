@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.card.MaterialCardView
 import com.locodesed.gestion.R
 import com.locodesed.gestion.ui.activities.*
+import com.locodesed.gestion.utils.AnimationUtils.animatePress
 
 class MoreFragment : Fragment() {
 
@@ -45,6 +46,15 @@ class MoreFragment : Fragment() {
 
         view.findViewById<MaterialCardView>(R.id.cardSettings).setOnClickListener {
             startActivity(Intent(requireContext(), SettingsActivity::class.java))
+        }
+        view.findViewById<MaterialCardView>(R.id.cardComboSimulator).setOnClickListener {
+            it.animatePress()
+            startActivity(Intent(requireContext(), ComboSimulatorActivity::class.java))
+        }
+        view.findViewById<MaterialCardView>(R.id.cardSuppliers).setOnClickListener {
+            it.animatePress()
+            startActivity(Intent(requireContext(), SuppliersActivity::class.java))
+            requireActivity().overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
     }
 }

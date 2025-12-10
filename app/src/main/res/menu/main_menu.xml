@@ -3,15 +3,33 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/action_sync"
+        android:icon="@drawable/ic_sync"
+        android:title="Sincronizar"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_upload_all"
+        android:icon="@android:drawable/stat_sys_upload"
+        android:title="Subir Todo a la Nube"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_upload_combos"
+        android:title="Subir Combos a Firebase"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_export_csv"
+        android:icon="@android:drawable/ic_menu_save"
+        android:title="Exportar Inventario (CSV)"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_settings"
         android:title="@string/settings"
         android:icon="@android:drawable/ic_menu_preferences"
         app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_alerts"
-        android:title="@string/stock_alert"
-        android:icon="@android:drawable/ic_dialog_alert"
-        app:showAsAction="ifRoom" />
 
 </menu>

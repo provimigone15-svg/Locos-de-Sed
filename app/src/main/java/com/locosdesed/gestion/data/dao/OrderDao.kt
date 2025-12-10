@@ -14,6 +14,10 @@ interface OrderDao {
     @Query("SELECT * FROM orders WHERE id = :orderId")
     suspend fun getOrderById(orderId: Long): Order?
 
+    // 🔥 NUEVO: Obtener por firebaseId (para sincronización)
+    @Query("SELECT * FROM orders WHERE firebaseId = :firebaseId LIMIT 1")
+    suspend fun getOrderByFirebaseId(firebaseId: String): Order?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrder(order: Order): Long
 
@@ -43,4 +47,16 @@ interface OrderDao {
 
     @Query("SELECT SUM(totalProfit) FROM orders WHERE date >= :startDate AND date <= :endDate AND isCompleted = 1")
     suspend fun getTotalProfitByDateRange(startDate: Long, endDate: Long): Double?
+
+    // 🔥 NUEVO: Filtrar por origen (app o bot)
+    @Query("SELECT * FROM orders WHERE source = :source ORDER BY date DESC")
+    fun getOrdersBySource(source: String): LiveData<List<Order>>
+
+    // 🔥 NUEVO: Obtener solo pedidos del bot pendientes
+    @Query("SELECT * FROM orders WHERE source = 'whatsapp_bot' AND status = 'PENDIENTE' ORDER BY date DESC")
+    fun getPendingBotOrders(): LiveData<List<Order>>
+
+    // 🔥 NUEVO: Para sincronización
+    @Query("SELECT * FROM orders")
+    suspend fun getAllOrdersSnapshot(): List<Order>
 }

@@ -15,7 +15,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import com.locodesed.gestion.R
 import com.locodesed.gestion.data.model.Waste
-import com.locodesed.gestion.ui.adapters.WasteAdapter
+import com.locosdesed.gestion.ui.adapters.WasteAdapter
 import com.locodesed.gestion.ui.viewmodel.ProductViewModel
 import com.locodesed.gestion.ui.viewmodel.WasteViewModel
 import kotlinx.coroutines.launch

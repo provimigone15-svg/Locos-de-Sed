@@ -6,6 +6,7 @@
     <string name="nav_combos">Combos</string>
     <string name="nav_orders">Comandas</string>
     <string name="nav_cash">Caja</string>
+    <string name="nav_home">Inicio</string>
 
     <!-- Common -->
     <string name="add">Agregar</string>
@@ -15,6 +16,23 @@
     <string name="cancel">Cancelar</string>
     <string name="confirm">Confirmar</string>
     <string name="search">Buscar</string>
+
+    <!-- 🔥 FIREBASE SYNC - NUEVOS TEXTOS -->
+    <string name="sync">Sincronizar</string>
+    <string name="syncing">Sincronizando…</string>
+    <string name="sync_success">✅ Sincronización completada</string>
+    <string name="sync_error">❌ Error sincronizando</string>
+    <string name="sync_pending">📋 Sincronización pendiente</string>
+    <string name="offline_mode">📴 Modo offline</string>
+    <string name="online_mode">🌐 Online</string>
+    <string name="sync_status">Estado de sincronización</string>
+    <string name="last_sync">Última sincronización</string>
+    <string name="sync_now">Sincronizar ahora</string>
+    <string name="auto_sync">Sincronización automática</string>
+    <string name="manual_sync">Sincronización manual</string>
+    <string name="pending_operations">%1$d operaciones pendientes</string>
+    <string name="data_synced">Datos sincronizados con la nube</string>
+    <string name="data_local_only">Solo datos locales</string>
 
     <!-- Product -->
     <string name="product_name">Nombre del Producto</string>

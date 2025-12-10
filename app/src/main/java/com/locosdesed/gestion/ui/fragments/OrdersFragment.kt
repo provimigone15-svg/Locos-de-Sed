@@ -13,6 +13,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.locodesed.gestion.R
 import com.locodesed.gestion.ui.activities.CreateOrderActivity
 import com.locodesed.gestion.ui.activities.OrderDetailActivity
+import com.locodesed.gestion.ui.activities.OrdersMapActivity
 import com.locodesed.gestion.ui.adapters.OrderAdapter
 import com.locodesed.gestion.ui.viewmodel.OrderViewModel
 
@@ -20,6 +21,10 @@ class OrdersFragment : Fragment() {
 
     private lateinit var orderViewModel: OrderViewModel
     private lateinit var adapter: OrderAdapter
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var emptyView: View
+    private lateinit var fabNewOrder: FloatingActionButton
+    private lateinit var fabMapView: FloatingActionButton
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -34,7 +39,20 @@ class OrdersFragment : Fragment() {
 
         orderViewModel = ViewModelProvider(this)[OrderViewModel::class.java]
 
-        val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerViewOrders)
+        initViews(view)
+        setupRecyclerView()
+        observeOrders()
+        setupFabs()
+    }
+
+    private fun initViews(view: View) {
+        recyclerView = view.findViewById(R.id.recyclerViewOrders)
+        emptyView = view.findViewById(R.id.textViewEmpty)
+        fabNewOrder = view.findViewById(R.id.fabNewOrder)
+        fabMapView = view.findViewById(R.id.fabMapView)
+    }
+
+    private fun setupRecyclerView() {
         adapter = OrderAdapter { order ->
             // Navegar al detalle de la comanda
             val intent = Intent(requireContext(), OrderDetailActivity::class.java)
@@ -44,15 +62,38 @@ class OrdersFragment : Fragment() {
 
         recyclerView.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
+    }
 
+    private fun observeOrders() {
         orderViewModel.allOrders.observe(viewLifecycleOwner) { orders ->
             adapter.submitList(orders)
-            view.findViewById<View>(R.id.textViewEmpty).visibility =
-                if (orders.isEmpty()) View.VISIBLE else View.GONE
+            updateEmptyView(orders.isEmpty())
+        }
+    }
+
+    private fun setupFabs() {
+        // FAB para crear nuevo pedido
+        fabNewOrder.setOnClickListener {
+            startActivity(Intent(requireContext(), CreateOrderActivity::class.java))
         }
 
-        view.findViewById<FloatingActionButton>(R.id.fabNewOrder).setOnClickListener {
-            startActivity(Intent(requireContext(), CreateOrderActivity::class.java))
+        // FAB para ver mapa de pedidos
+        fabMapView.setOnClickListener {
+            startActivity(Intent(requireContext(), OrdersMapActivity::class.java))
+        }
+    }
+
+    private fun updateEmptyView(isEmpty: Boolean) {
+        emptyView.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        recyclerView.visibility = if (isEmpty) View.GONE else View.VISIBLE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Recargar pedidos al volver al fragment
+        orderViewModel.allOrders.observe(viewLifecycleOwner) { orders ->
+            adapter.submitList(orders)
+            updateEmptyView(orders.isEmpty())
         }
     }
 }

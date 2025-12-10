@@ -174,7 +174,7 @@ class OrderDetailActivity : AppCompatActivity() {
     private fun showPrinterDialog() {
         AlertDialog.Builder(this)
             .setTitle("Imprimir Ticket")
-            .setMessage("Se generará un PDF del ticket que podrás imprimir con cualquier app de impresión (Funny Print, etc.)")
+            .setMessage("Se generará un PDF del ticket.")
             .setPositiveButton("Generar PDF") { _, _ ->
                 generateAndSharePdf()
             }
@@ -240,7 +240,7 @@ class OrderDetailActivity : AppCompatActivity() {
             startActivity(chooser)
 
         } catch (e: Exception) {
-            showErrorDialog("No se encontró ninguna app para abrir el PDF. Instale un lector de PDF o Funny Print.")
+            showErrorDialog("No se encontró ninguna app para abrir el PDF. Instale un lector de PDF.")
         }
     }
 

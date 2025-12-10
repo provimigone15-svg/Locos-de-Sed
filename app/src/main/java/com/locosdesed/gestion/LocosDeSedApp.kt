@@ -1,17 +1,25 @@
 package com.locodesed.gestion
 
 import android.app.Application
-import android.content.Context
-import androidx.appcompat.app.AppCompatDelegate
+import android.util.Log
+import com.google.firebase.FirebaseApp
 
 class LocosDeSedApp : Application() {
+
+    companion object {
+        private const val TAG = "LocosDeSedApp"
+    }
 
     override fun onCreate() {
         super.onCreate()
 
-        // Cargar tema guardado
-        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val themeMode = prefs.getInt("theme_mode", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-        AppCompatDelegate.setDefaultNightMode(themeMode)
+        try {
+            // 🔥 INICIALIZAR FIREBASE
+            FirebaseApp.initializeApp(this)
+            Log.d(TAG, "✅ Firebase inicializado en Application")
+
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error inicializando Firebase: ${e.message}", e)
+        }
     }
 }

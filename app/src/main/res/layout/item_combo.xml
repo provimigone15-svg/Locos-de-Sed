@@ -3,9 +3,12 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardCombo"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
+    android:clickable="true"
+    android:focusable="true"
     app:cardElevation="2dp"
     app:cardCornerRadius="8dp">
 
@@ -14,57 +17,73 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
+        <!-- Imagen del combo (opcional) -->
+        <ImageView
+            android:id="@+id/imageViewCombo"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:scaleType="centerCrop"
+            android:background="@color/background"
+            android:contentDescription="Combo Image"
+            android:visibility="visible"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@android:drawable/ic_menu_gallery" />
+
+        <!-- Nombre del combo -->
         <TextView
             android:id="@+id/textViewComboName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
             android:maxLines="2"
             android:ellipsize="end"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/imageViewCombo"
             app:layout_constraintEnd_toEndOf="parent"
             tools:text="Combo Previa" />
 
+        <!-- Precio -->
         <TextView
             android:id="@+id/textViewComboPrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_marginTop="8dp"
             android:textSize="16sp"
             android:textColor="@color/text_secondary"
             app:layout_constraintTop_toBottomOf="@id/textViewComboName"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/imageViewCombo"
             tools:text="Precio: $1500" />
 
         <TextView
             android:id="@+id/textViewAvailableUnits"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_marginTop="8dp"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="@color/profit_positive"
-            app:layout_constraintTop_toBottomOf="@id/textViewComboPrice"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:text="Disponibles: 10 unidades" />
+            app:layout_constraintTop_toBottomOf="@+id/textViewComboPrice"
+            app:layout_constraintStart_toEndOf="@+id/imageViewCombo"
+            tools:text="Disponibles: 0 unidades" />
 
         <TextView
             android:id="@+id/textViewComboProducts"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="5dp"
             android:textSize="14sp"
-            android:textColor="@color/text_secondary"
-            android:maxLines="5"
-            android:ellipsize="end"
-            app:layout_constraintTop_toBottomOf="@id/textViewAvailableUnits"
+            app:layout_constraintTop_toBottomOf="@id/imageViewCombo"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            tools:text="Productos:\n• 1x Fernet Branca 750ml\n• 2x Coca Cola 2L" />
+            tools:text="Productos:\n• 1x Absolut Clasico\n• 1x Absolut Raspberri" />
 
+        <!-- Botones de acción -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonEdit"
             style="@style/Widget.Material3.Button.OutlinedButton"

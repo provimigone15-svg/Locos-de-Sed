@@ -3,4 +3,5 @@
     <cache-path name="camera_images" path="/" />
     <external-files-path name="external_images" path="/" />
     <cache-path name="pdf_tickets" path="." />
+    <cache-path name="csv_files" path="/" />
 </paths>

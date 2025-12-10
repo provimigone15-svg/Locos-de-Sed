@@ -79,10 +79,10 @@ class PdfTicketGenerator(private val context: Context) {
             try {
                 val logo = BitmapFactory.decodeResource(context.resources, R.drawable.logo_ticket)
                 if (logo != null) {
-                    val scaledLogo = Bitmap.createScaledBitmap(logo, 120, 120, true)
+                    val scaledLogo = Bitmap.createScaledBitmap(logo, 200, 200, true)
                     val logoX = (PAGE_WIDTH - scaledLogo.width) / 2f
                     canvas.drawBitmap(scaledLogo, logoX, yPosition, null)
-                    yPosition += scaledLogo.height + 20f
+                    yPosition += scaledLogo.height + 10f
                 }
             } catch (e: Exception) {
                 // Sin logo

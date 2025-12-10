@@ -45,7 +45,34 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="numberDecimal" />
+            <!-- Agregar después del AppBarLayout o al inicio del contenido -->
+            <LinearLayout
+                android:id="@+id/layoutImage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:gravity="center">
 
+                <ImageView
+                    android:id="@+id/imageViewCombo"
+                    android:layout_width="200dp"
+                    android:layout_height="200dp"
+                    android:scaleType="centerCrop"
+                    android:background="@color/background"
+                    android:visibility="gone"
+                    android:contentDescription="Imagen del combo" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonSelectImage"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="📷 Seleccionar Imagen"
+                    app:icon="@android:drawable/ic_menu_camera" />
+
+            </LinearLayout>
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView

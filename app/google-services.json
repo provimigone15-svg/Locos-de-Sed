@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "3608044584",
+    "project_id": "locosdesed-cb371",
+    "storage_bucket": "locosdesed-cb371.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3608044584:android:4a2510644684e66ade011d",
+        "android_client_info": {
+          "package_name": "com.locodesed.gestion"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxF0olUKPUhryporoqn4dk6dJ3-bUXrr4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

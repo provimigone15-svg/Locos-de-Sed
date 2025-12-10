@@ -1,14 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sobrescribir colores para modo oscuro -->
+    <!-- Material Default Colors (mismo en dark) -->
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Primary Colors para dark mode -->
+    <color name="primary">#FF03DAC5</color>
+    <color name="primary_dark">#FF018786</color>
+    <color name="accent">#FFFF5722</color>
 
     <!-- Background Colors (Dark Mode) -->
     <color name="background">#FF121212</color>
     <color name="card_background">#FF2C2C2C</color>
+    <color name="background_dark">#FF121212</color>
+    <color name="surface_dark">#FF1E1E1E</color>
+    <color name="card_background_dark">#FF2C2C2C</color>
 
     <!-- Text Colors (Dark Mode) -->
     <color name="text_primary">#FFFFFFFF</color>
     <color name="text_secondary">#B3FFFFFF</color>
+    <color name="text_primary_dark">#FFFFFFFF</color>
+    <color name="text_secondary_dark">#B3FFFFFF</color>
+    <color name="divider_dark">#1FFFFFFF</color>
 
-    <!-- Los demás colores (status, profit, alert) se heredan del values/colors.xml -->
+    <!-- Status Colors (mismo que light) -->
+    <color name="status_pending">#FFFF9800</color>
+    <color name="status_in_transit">#FF2196F3</color>
+    <color name="status_delivered">#FF4CAF50</color>
+    <color name="status_cancelled">#FFF44336</color>
+
+    <!-- Profit Colors (mismo que light) -->
+    <color name="profit_positive">#FF4CAF50</color>
+    <color name="profit_negative">#FFF44336</color>
+
+    <!-- Alert Colors (mismo que light) -->
+    <color name="alert_low">#FFFFC107</color>
+    <color name="alert_critical">#FFF44336</color>
 </resources>

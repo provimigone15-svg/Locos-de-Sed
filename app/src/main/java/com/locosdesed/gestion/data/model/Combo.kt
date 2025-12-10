@@ -7,6 +7,8 @@ import androidx.room.PrimaryKey
 data class Combo(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val firebaseId: String = "",
     val name: String,
-    val salePrice: Double = 0.0
+    val salePrice: Double = 0.0,
+    val imageUri: String = ""
 )

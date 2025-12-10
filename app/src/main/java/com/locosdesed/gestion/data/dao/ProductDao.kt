@@ -16,6 +16,15 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE barcode = :barcode LIMIT 1")
     suspend fun getProductByBarcode(barcode: String): Product?
 
+    // Consulta por el ID de Firebase (ya existía)
+    @Query("SELECT * FROM products WHERE firebaseId = :firebaseId LIMIT 1")
+    suspend fun getProductByFirebaseId(firebaseId: String): Product?
+
+    // 🔥 NUEVA FUNCIÓN PUENTE: Obtener el firebaseId a partir de un ID local (viejo o nuevo)
+    @Query("SELECT firebaseId FROM products WHERE id = :productId LIMIT 1")
+    suspend fun getFirebaseIdByProductId(productId: Long): String?
+
+    // Usar REPLACE para que si hay un conflicto (por firebaseId) se reemplace la entrada, previniendo duplicados
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(product: Product): Long
 
@@ -46,4 +55,7 @@ interface ProductDao {
     @Query("SELECT * FROM products")
     suspend fun getAllProductsSnapshot(): List<Product>
 
+    // Método para limpiar duplicados
+    @Query("DELETE FROM products WHERE id NOT IN (SELECT MIN(id) FROM products GROUP BY firebaseId)")
+    suspend fun removeDuplicates(): Int
 }

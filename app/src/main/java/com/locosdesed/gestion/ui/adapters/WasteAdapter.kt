@@ -1,4 +1,4 @@
-package com.locodesed.gestion.ui.adapters
+package com.locosdesed.gestion.ui.adapters
 
 import android.view.LayoutInflater
 import android.view.View
@@ -11,7 +11,8 @@ import com.google.android.material.button.MaterialButton
 import com.locodesed.gestion.R
 import com.locodesed.gestion.data.model.Waste
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 class WasteAdapter(
     private val onDelete: (Waste) -> Unit

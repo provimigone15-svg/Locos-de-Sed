@@ -15,7 +15,8 @@ data class Product(
     val salePrice: Double = 0.0,
     val minStock: Int = 5,  // NUEVO: Stock mínimo para alerta
     val criticalStock: Int = 2,  // NUEVO: Stock crítico
-    val category: String = "General"  // NUEVO: Categoría
+    val category: String = "General",  // NUEVO: Categoría
+    val firebaseId: String
 ) {
     fun calculateProfit(): Double {
         return salePrice - costPrice

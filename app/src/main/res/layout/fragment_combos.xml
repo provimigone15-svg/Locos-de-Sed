@@ -6,6 +6,18 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
+    <!-- Botón de cambio de vista -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonToggleView"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="8dp"
+        app:icon="@android:drawable/ic_dialog_dialer"
+        app:iconGravity="textStart"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Barra de búsqueda -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/searchCard"
@@ -16,7 +28,7 @@
         app:cardCornerRadius="8dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintEnd_toStartOf="@id/buttonToggleView">
 
         <LinearLayout
             android:layout_width="match_parent"

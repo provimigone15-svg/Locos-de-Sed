@@ -5,9 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.provider.MediaStore
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -46,6 +46,10 @@ class AddEditProductActivity : AppCompatActivity() {
     private lateinit var textViewProfitValue: TextView
     private lateinit var textViewProfitPercentage: TextView
 
+    companion object {
+        private const val TAG = "AddEditProductActivity"
+    }
+
     private val requestCameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
@@ -65,11 +69,37 @@ class AddEditProductActivity : AppCompatActivity() {
         }
     }
 
+    // 🔥 VERSIÓN CORREGIDA: Persiste los permisos de la URI
     private val pickImageLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
         uri?.let {
+            Log.d(TAG, "============================================")
+            Log.d(TAG, "📸 Imagen seleccionada del picker")
+            Log.d(TAG, "URI: $it")
+            Log.d(TAG, "Scheme: ${it.scheme}")
+
+            try {
+                // 🔥 CRÍTICO: Persistir permisos de lectura de la URI
+                // Esto permite que la app acceda a la URI incluso después de que el proceso termine
+                contentResolver.takePersistableUriPermission(
+                    it,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+                Log.d(TAG, "✅ Permisos persistidos exitosamente")
+
+            } catch (e: SecurityException) {
+                // Si falla (ej: URI de file://, no de content://)
+                Log.w(TAG, "⚠️ No se pudieron persistir permisos: ${e.message}")
+                // No es crítico, continuar de todos modos
+            }
+
             selectedImageUri = it
+
+            Log.d(TAG, "✅ URI guardada: $selectedImageUri")
+            Log.d(TAG, "============================================")
+
+            // Cargar imagen en preview
             Glide.with(this).load(selectedImageUri).into(imagePreview)
         }
     }
@@ -245,8 +275,16 @@ class AddEditProductActivity : AppCompatActivity() {
 
         val imageUriString = selectedImageUri?.toString() ?: currentProduct?.imageUri ?: ""
 
+        Log.d(TAG, "💾 Guardando producto:")
+        Log.d(TAG, "   Nombre: $name")
+        Log.d(TAG, "   imageUri: $imageUriString")
+
+        // 🔥 PRESERVAR firebaseId si estamos editando
+        val firebaseId = currentProduct?.firebaseId ?: ""
+
         val product = Product(
             id = if (productId != -1L) productId else 0,
+            firebaseId = firebaseId, // 🔥 USAR EL firebaseId EXISTENTE
             name = name,
             imageUri = imageUriString,
             stock = stock,
@@ -254,7 +292,8 @@ class AddEditProductActivity : AppCompatActivity() {
             costPrice = costPrice,
             salePrice = salePrice,
             minStock = minStock,
-            criticalStock = criticalStock
+            criticalStock = criticalStock,
+            category = "General" // 🔥 AGREGAR ESTE CAMPO QUE FALTABA
         )
 
         if (productId != -1L) {

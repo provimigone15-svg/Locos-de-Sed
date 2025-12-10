@@ -24,7 +24,7 @@ import com.locodesed.gestion.data.model.*
         CashTransaction::class,
         DeliveryZone::class
     ],
-    version = 3,
+    version = 7, // 🔥 INCREMENTAR VERSIÓN
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -42,15 +42,11 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        // Migración de versión 1 a 2
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                // Agregar nuevas columnas a products
                 database.execSQL("ALTER TABLE products ADD COLUMN minStock INTEGER NOT NULL DEFAULT 5")
                 database.execSQL("ALTER TABLE products ADD COLUMN criticalStock INTEGER NOT NULL DEFAULT 2")
                 database.execSQL("ALTER TABLE products ADD COLUMN category TEXT NOT NULL DEFAULT 'General'")
-
-                // Agregar nuevas columnas a orders
                 database.execSQL("ALTER TABLE orders ADD COLUMN totalAmount REAL NOT NULL DEFAULT 0.0")
                 database.execSQL("ALTER TABLE orders ADD COLUMN deliveryCost REAL NOT NULL DEFAULT 0.0")
                 database.execSQL("ALTER TABLE orders ADD COLUMN status TEXT NOT NULL DEFAULT 'PENDIENTE'")
@@ -60,10 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
                 database.execSQL("ALTER TABLE orders ADD COLUMN latitude REAL NOT NULL DEFAULT 0.0")
                 database.execSQL("ALTER TABLE orders ADD COLUMN longitude REAL NOT NULL DEFAULT 0.0")
                 database.execSQL("ALTER TABLE orders ADD COLUMN deliveryZone TEXT NOT NULL DEFAULT ''")
-
-                // Crear nuevas tablas
-                database.execSQL(
-                    """
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS suppliers (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         name TEXT NOT NULL,
@@ -72,11 +65,8 @@ abstract class AppDatabase : RoomDatabase() {
                         address TEXT NOT NULL DEFAULT '',
                         notes TEXT NOT NULL DEFAULT ''
                     )
-                """
-                )
-
-                database.execSQL(
-                    """
+                """)
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS purchases (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         supplierId INTEGER,
@@ -86,11 +76,8 @@ abstract class AppDatabase : RoomDatabase() {
                         invoiceNumber TEXT NOT NULL DEFAULT '',
                         FOREIGN KEY(supplierId) REFERENCES suppliers(id) ON DELETE SET NULL
                     )
-                """
-                )
-
-                database.execSQL(
-                    """
+                """)
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS purchase_items (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         purchaseId INTEGER NOT NULL,
@@ -101,11 +88,8 @@ abstract class AppDatabase : RoomDatabase() {
                         FOREIGN KEY(purchaseId) REFERENCES purchases(id) ON DELETE CASCADE,
                         FOREIGN KEY(productId) REFERENCES products(id) ON DELETE CASCADE
                     )
-                """
-                )
-
-                database.execSQL(
-                    """
+                """)
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS wastes (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         productId INTEGER NOT NULL,
@@ -117,11 +101,8 @@ abstract class AppDatabase : RoomDatabase() {
                         costLoss REAL NOT NULL DEFAULT 0.0,
                         FOREIGN KEY(productId) REFERENCES products(id) ON DELETE CASCADE
                     )
-                """
-                )
-
-                database.execSQL(
-                    """
+                """)
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS cash_register (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         date INTEGER NOT NULL,
@@ -134,11 +115,8 @@ abstract class AppDatabase : RoomDatabase() {
                         notes TEXT NOT NULL DEFAULT '',
                         isClosed INTEGER NOT NULL DEFAULT 0
                     )
-                """
-                )
-
-                database.execSQL(
-                    """
+                """)
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS cash_transactions (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         registerId INTEGER NOT NULL,
@@ -150,11 +128,8 @@ abstract class AppDatabase : RoomDatabase() {
                         orderId INTEGER,
                         FOREIGN KEY(registerId) REFERENCES cash_register(id) ON DELETE CASCADE
                     )
-                """
-                )
-
-                database.execSQL(
-                    """
+                """)
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS delivery_zones (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         name TEXT NOT NULL,
@@ -162,10 +137,7 @@ abstract class AppDatabase : RoomDatabase() {
                         maxDistance REAL NOT NULL,
                         isActive INTEGER NOT NULL DEFAULT 1
                     )
-                """
-                )
-
-                // Crear índices
+                """)
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_purchases_supplierId ON purchases(supplierId)")
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_purchase_items_purchaseId ON purchase_items(purchaseId)")
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_purchase_items_productId ON purchase_items(productId)")
@@ -174,15 +146,10 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        // Migración de versión 2 a 3 (para el mapa)
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                // Eliminar tabla antigua de delivery_zones si existe
                 database.execSQL("DROP TABLE IF EXISTS delivery_zones")
-
-                // Crear nueva tabla de delivery_zones para el sistema de mapa
-                database.execSQL(
-                    """
+                database.execSQL("""
                     CREATE TABLE IF NOT EXISTS delivery_zones (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         name TEXT NOT NULL,
@@ -191,8 +158,94 @@ abstract class AppDatabase : RoomDatabase() {
                         isComplex INTEGER NOT NULL DEFAULT 0,
                         notes TEXT NOT NULL DEFAULT ''
                     )
-                """
-                )
+                """)
+            }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE combos ADD COLUMN imageUri TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE products ADD COLUMN firebaseId TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        // 🔥 NUEVA MIGRACIÓN: Hacer firebaseId UNIQUE
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // 1. Crear tabla temporal con la nueva estructura
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS products_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        firebaseId TEXT NOT NULL DEFAULT '',
+                        name TEXT NOT NULL,
+                        imageUri TEXT NOT NULL DEFAULT '',
+                        stock INTEGER NOT NULL DEFAULT 0,
+                        barcode TEXT NOT NULL DEFAULT '',
+                        costPrice REAL NOT NULL DEFAULT 0.0,
+                        salePrice REAL NOT NULL DEFAULT 0.0,
+                        minStock INTEGER NOT NULL DEFAULT 5,
+                        criticalStock INTEGER NOT NULL DEFAULT 2,
+                        category TEXT NOT NULL DEFAULT 'General'
+                    )
+                """)
+
+                // 2. Copiar datos únicos (sin duplicados) a la nueva tabla
+                // Asignar firebaseId = id para productos sin firebaseId
+                db.execSQL("""
+                    INSERT INTO products_new (id, firebaseId, name, imageUri, stock, barcode, costPrice, salePrice, minStock, criticalStock, category)
+                    SELECT 
+                        id,
+                        CASE 
+                            WHEN firebaseId = '' THEN CAST(id AS TEXT)
+                            ELSE firebaseId
+                        END,
+                        name,
+                        imageUri,
+                        stock,
+                        barcode,
+                        costPrice,
+                        salePrice,
+                        minStock,
+                        criticalStock,
+                        category
+                    FROM products
+                    WHERE id IN (
+                        SELECT MIN(id) 
+                        FROM products 
+                        GROUP BY CASE 
+                            WHEN firebaseId = '' THEN CAST(id AS TEXT)
+                            ELSE firebaseId
+                        END
+                    )
+                """)
+
+                // 3. Eliminar tabla antigua
+                db.execSQL("DROP TABLE products")
+
+                // 4. Renombrar la nueva tabla
+                db.execSQL("ALTER TABLE products_new RENAME TO products")
+
+                // 5. Crear índice UNIQUE en firebaseId
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_products_firebaseId ON products(firebaseId)")
+
+                android.util.Log.d("Migration", "✅ Migración 5→6 completada. firebaseId ahora es UNIQUE")
+            }
+        }
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Agregar campos a orders
+                db.execSQL("ALTER TABLE orders ADD COLUMN firebaseId TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE orders ADD COLUMN source TEXT NOT NULL DEFAULT 'app'")
+
+                // Crear índice único en firebaseId
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_orders_firebaseId ON orders(firebaseId)")
+
+                android.util.Log.d("Migration", "✅ Migración 6→7 completada")
             }
         }
 
@@ -203,7 +256,14 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "locos_de_sed_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(
+                        MIGRATION_1_2,
+                        MIGRATION_2_3,
+                        MIGRATION_3_4,
+                        MIGRATION_4_5,
+                        MIGRATION_5_6,
+                        MIGRATION_6_7// 🔥 AGREGAR NUEVA MIGRACIÓN
+                    )
                     .build()
                 INSTANCE = instance
                 instance
