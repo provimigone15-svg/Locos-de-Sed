@@ -119,26 +119,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Zona de Entrega -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="DELIVERY"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_secondary"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp" />
-
-            <Spinner
-                android:id="@+id/spinnerDeliveryZone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:background="@android:drawable/btn_dropdown"
-                android:padding="12dp"
-                android:layout_marginBottom="8dp" />
-
             <!-- Método de Pago -->
             <TextView
                 android:layout_width="wrap_content"
@@ -188,7 +168,15 @@
                 android:text="Costo de envío: $0"
                 android:textSize="16sp"
                 android:textColor="@color/text_primary"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="5dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonAddItem"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Agregar Producto"
+                app:icon="@android:drawable/ic_input_add" />
 
             <!-- Items de la Comanda -->
             <TextView
@@ -215,15 +203,6 @@
                 android:textColor="@color/text_secondary"
                 android:layout_marginTop="16dp"
                 android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonAddItem"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/add_item"
-                android:layout_marginTop="16dp"
-                app:icon="@android:drawable/ic_input_add" />
 
         </LinearLayout>
 

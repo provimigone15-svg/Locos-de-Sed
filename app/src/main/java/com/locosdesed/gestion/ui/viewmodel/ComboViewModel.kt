@@ -36,9 +36,6 @@ class ComboViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /**
-     * 🔥 FUNCIÓN CORREGIDA
-     */
     suspend fun saveComboWithProducts(
         combo: Combo,
         components: List<ComboProduct>
@@ -46,18 +43,14 @@ class ComboViewModel(application: Application) : AndroidViewModel(application) {
         try {
             Log.d(TAG, "💾 Iniciando guardado de Combo...")
 
-            // 1️⃣ GUARDAR EN ROOM (El repositorio ahora se encarga de asignar los IDs correctos)
             val finalComboId = repository.saveComboWithProducts(combo, components)
 
             Log.d(TAG, "✅ Guardado local OK. ID: $finalComboId. Iniciando Sync...")
 
-            // 2️⃣ SINCRONIZAR CON FIREBASE (Solo subida, sin re-guardar en Room)
             firebaseManager?.let { manager ->
                 try {
-                    // Creamos copias con el ID correcto para enviar a la nube
                     val comboForCloud = combo.copy(id = finalComboId)
                     val componentsForCloud = components.map { it.copy(comboId = finalComboId) }
-
                     manager.uploadComboToCloud(comboForCloud, componentsForCloud)
                 } catch (e: Exception) {
                     Log.w(TAG, "⚠️ Error sync Firebase: ${e.message}")
@@ -72,9 +65,15 @@ class ComboViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Funciones auxiliares mantenidas
     fun delete(combo: Combo) = viewModelScope.launch(Dispatchers.IO) {
-        repository.delete(combo)
+        // Borra en Room Y marca como borrado en Firebase para que la sync no lo restaure
+        try {
+            firebaseManager?.deleteCombo(combo) ?: repository.delete(combo)
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error borrando combo: ${e.message}", e)
+            // Fallback: borrar solo local si Firebase falla
+            repository.delete(combo)
+        }
     }
 
     suspend fun getComboById(id: Long): Combo? {
@@ -88,30 +87,23 @@ class ComboViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun calculateAvailableComboUnits(comboId: Long): Int {
         return repository.calculateAvailableComboUnits(comboId)
     }
+
     suspend fun saveComboWithImageAndSync(
         context: android.content.Context,
         combo: Combo,
         components: List<ComboProduct>
     ): Long = withContext(Dispatchers.IO) {
         try {
-            // 1. Guardar localmente
             val finalComboId = saveComboWithProducts(combo, components)
-
-            // 2. Subir a Firebase con imagen
             val comboWithId = combo.copy(id = finalComboId)
             firebaseManager?.uploadComboWithImage(context, comboWithId, components)
-
             return@withContext finalComboId
-
         } catch (e: Exception) {
             Log.e(TAG, "❌ Error guardando combo con imagen: ${e.message}", e)
             throw e
         }
     }
 
-    /**
-     * 🔥 DESCARGAR COMBOS DESDE FIREBASE
-     */
     fun syncCombosFromFirebase() = viewModelScope.launch {
         firebaseManager?.let {
             try {

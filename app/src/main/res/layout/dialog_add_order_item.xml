@@ -14,12 +14,53 @@
         android:textColor="@color/text_primary"
         android:layout_marginBottom="16dp" />
 
+    <!-- Buscador compacto -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_search_rounded"
+        android:paddingStart="10dp"
+        android:paddingEnd="4dp"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@android:drawable/ic_menu_search"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="Buscar" />
+
+        <EditText
+            android:id="@+id/editTextSearchItem"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="Buscar..."
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:inputType="text"
+            android:imeOptions="actionSearch" />
+
+        <ImageButton
+            android:id="@+id/buttonClearSearch"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:visibility="gone"
+            android:contentDescription="Limpiar" />
+
+    </LinearLayout>
+
     <RadioGroup
         android:id="@+id/radioGroupItemType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="12dp">
 
         <RadioButton
             android:id="@+id/radioProduct"
@@ -38,18 +79,31 @@
 
     </RadioGroup>
 
+    <!-- Spinner con los items filtrados -->
     <Spinner
         android:id="@+id/spinnerItems"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="48dp" />
 
+    <!-- Texto cuando no hay resultados -->
+    <TextView
+        android:id="@+id/textViewNoResults"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Sin resultados"
+        android:textSize="13sp"
+        android:textColor="@color/text_secondary"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="4dp"
+        android:visibility="gone" />
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/textInputLayoutQuantity"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:hint="@string/quantity">
 
         <com.google.android.material.textfield.TextInputEditText

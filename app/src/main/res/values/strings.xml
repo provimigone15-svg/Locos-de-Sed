@@ -16,8 +16,10 @@
     <string name="cancel">Cancelar</string>
     <string name="confirm">Confirmar</string>
     <string name="search">Buscar</string>
+    <string name="more_options">Más opciones</string>
+    <string name="alert">Alerta</string>
 
-    <!-- 🔥 FIREBASE SYNC - NUEVOS TEXTOS -->
+    <!-- 🔥 FIREBASE SYNC -->
     <string name="sync">Sincronizar</string>
     <string name="syncing">Sincronizando…</string>
     <string name="sync_success">✅ Sincronización completada</string>
@@ -36,6 +38,7 @@
 
     <!-- Product -->
     <string name="product_name">Nombre del Producto</string>
+    <string name="product_image">Imagen del producto</string>
     <string name="product_stock">Stock</string>
     <string name="product_barcode">Código de Barras</string>
     <string name="product_cost_price">Precio de Costo</string>
@@ -49,6 +52,17 @@
     <string name="scan_barcode">Escanear Código</string>
     <string name="take_photo">Tomar Foto</string>
     <string name="select_photo">Seleccionar Foto</string>
+
+    <!-- item_product v2 — nuevos strings ──────────────────────── -->
+    <string name="btn_ingresar">Ingresar</string>
+    <string name="btn_egreso">Egreso</string>
+    <string name="btn_combo">En combo</string>
+    <string name="label_cost">COSTO</string>
+    <string name="label_sale">VENTA</string>
+    <string name="label_margin">MARGEN</string>
+    <!-- El %1$d es el mínimo sugerido, se rellena desde Kotlin -->
+    <string name="stock_alert_message">Stock bajo — mínimo sugerido: %1$d u.</string>
+    <!-- ─────────────────────────────────────────────────────────── -->
 
     <!-- Combo -->
     <string name="combo_name">Nombre del Combo</string>
@@ -174,4 +188,52 @@
     <string name="settings">Configuración</string>
     <string name="more">Más</string>
     <string name="nav_more">Más</string>
+
+    <string name="price_compare_title">Comparador de precios</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_with_discount">Con oferta</string>
+    <string name="filter_best_price">Mayor ahorro</string>
+    <string name="btn_add_source">Agregar fuente</string>
+    <string name="label_products">PRODUCTOS</string>
+    <string name="label_max_saving">AHORRO MÁX.</string>
+    <string name="label_products_section">Productos</string>
+    <string name="label_best">MEJOR</string>
+    <string name="label_paying">Estoy pagando</string>
+    <string name="label_could_save">→ podría ahorrar</string>
+    <string name="label_see_history">ver historial de precios</string>
+    <string name="dialog_add_price_title">Agregar precio</string>
+    <string name="dialog_add_web_title">Agregar fuente web</string>
+    <string name="web_source_saved">URL guardada. El bot la procesará en el próximo ciclo.</string>
+    <string name="pdf_upload_info">PDF recibido. Extracción disponible en la próxima versión.</string>
+    <string name="price_compare_empty_title">Sin precios cargados</string>
+    <string name="price_compare_empty_subtitle">Agregá precios de proveedores para comparar con tu costo actual</string>
+
+    <!-- Fuentes del comparador -->
+    <string name="source_manual_title">Carga manual</string>
+    <string name="source_manual_subtitle">Ingresá el precio vos mismo</string>
+    <string name="source_pdf_title">Desde PDF</string>
+    <string name="source_pdf_subtitle">Lista de precios de proveedor</string>
+    <string name="source_web_title">Desde web</string>
+    <string name="source_web_subtitle">El bot rastrea el precio automáticamente</string>
+    <string name="hint_provider_name">Nombre del proveedor</string>
+    <string name="hint_current_price">Precio actual con oferta</string>
+    <string name="hint_regular_price">Precio regular (sin oferta)</string>
+    <string name="hint_regular_price_helper">Dejalo vacío si no hay descuento</string>
+    <string name="hint_source_url">URL de referencia (opcional)</string>
+    <string name="hint_source_url_helper">Página donde viste el precio</string>
+    <string name="hint_web_url">https://proveedor.com/lista-precios</string>
+    <string name="hint_web_url_helper">El bot visitará esta URL y extraerá los precios</string>
+    <string name="label_has_discount">¿tiene oferta?</string>
+    <string name="web_source_info">El bot de WhatsApp visitará esta página automáticamente y actualizará los precios en la app.</string>
+
+    <string name="label_total_products">Total precios</string>
+    <string name="label_with_discount">Con descuento</string>
+    <string name="label_active_providers">Fuentes activas</string>
+    <string name="label_prices_section">Precios encontrados</string>
+
+    <!-- Asegúrate de que estas no se repitan con las de arriba -->
+    <string name="source_manual_btn">Carga manual</string>
+    <string name="source_pdf_btn">Subir lista PDF</string>
+    <string name="source_web_btn">Agregar fuente web</string>
+
 </resources>

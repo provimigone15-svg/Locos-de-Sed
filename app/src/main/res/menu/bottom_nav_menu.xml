@@ -1,27 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Inicio / Dashboard -->
+    <item
+        android:id="@+id/navigation_home"
+        android:icon="@android:drawable/ic_menu_today"
+        android:title="Inicio"
+        android:checkable="true"
+        app:showAsAction="ifRoom" />
+
+    <!-- Inventario -->
     <item
         android:id="@+id/navigation_inventory"
-        android:icon="@android:drawable/ic_menu_view"
-        android:title="@string/nav_inventory" />
+        android:icon="@drawable/ic_inventory_24"
+        android:title="@string/nav_inventory"
+        android:checkable="true"
+        app:showAsAction="ifRoom" />
 
+    <!-- Combos -->
     <item
         android:id="@+id/navigation_combos"
-        android:icon="@android:drawable/ic_menu_agenda"
-        android:title="@string/nav_combos" />
+        android:icon="@drawable/ic_category_24"
+        android:title="@string/nav_combos"
+        android:checkable="true"
+        app:showAsAction="ifRoom" />
 
+    <!-- Órdenes -->
     <item
         android:id="@+id/navigation_orders"
-        android:icon="@android:drawable/ic_menu_recent_history"
-        android:title="@string/nav_orders" />
+        android:icon="@drawable/ic_receipt_long_24"
+        android:title="@string/nav_orders"
+        android:checkable="true"
+        app:showAsAction="ifRoom" />
 
-    <item
-        android:id="@+id/navigation_cash"
-        android:icon="@drawable/outline_money_bag_24"
-        android:title="@string/cash_register" />
-
+    <!-- Más -->
     <item
         android:id="@+id/navigation_more"
-        android:icon="@android:drawable/ic_menu_more"
-        android:title="@string/nav_more" />
+        android:icon="@drawable/ic_apps_24"
+        android:title="@string/nav_more"
+        android:checkable="true"
+        app:showAsAction="ifRoom" />
+
 </menu>

@@ -1,53 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    item_order_detail_item.xml  ·  Locos de Sed
+    Items en el detalle de una comanda
+    USA @color/ — cambia automáticamente entre día y noche
+-->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardElevation="2dp"
-    app:cardCornerRadius="8dp">
+    android:layout_marginBottom="6dp"
+    app:cardBackgroundColor="@color/card_background"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/outline_variant"
+    app:strokeWidth="1dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="14dp">
 
+        <!-- Cantidad pill -->
+        <TextView
+            android:id="@+id/textViewItemQuantity"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:gravity="center"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/primary"
+            android:background="@color/primary_container"
+            android:layout_marginEnd="12dp"
+            tools:text="x2" />
+
+        <!-- Nombre -->
         <TextView
             android:id="@+id/textViewItemName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
+            android:layout_weight="1"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/textViewItemPrice"
+            android:maxLines="2"
+            android:ellipsize="end"
             tools:text="Fernet Branca 750ml" />
 
+        <!-- Precio total -->
         <TextView
             android:id="@+id/textViewItemPrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
+            android:layout_marginStart="12dp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:textColor="@color/primary"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            tools:text="$800" />
+            tools:text="$1.600" />
 
-        <TextView
-            android:id="@+id/textViewItemQuantity"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="14sp"
-            android:textColor="@color/text_secondary"
-            app:layout_constraintTop_toBottomOf="@id/textViewItemName"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:text="Cantidad: 2 x $400" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

@@ -22,6 +22,8 @@ import com.locodesed.gestion.ui.viewmodel.DeliveryZoneViewModel
 import com.locodesed.gestion.ui.viewmodel.OrderViewModel
 import com.locodesed.gestion.ui.viewmodel.ProductViewModel
 import com.locodesed.gestion.ui.viewmodel.CashRegisterViewModel
+import com.locodesed.gestion.utils.FirebaseManager
+import com.locodesed.gestion.data.database.AppDatabase
 import kotlinx.coroutines.launch
 
 class CreateOrderActivity : AppCompatActivity() {
@@ -29,8 +31,8 @@ class CreateOrderActivity : AppCompatActivity() {
     private lateinit var orderViewModel: OrderViewModel
     private lateinit var productViewModel: ProductViewModel
     private lateinit var comboViewModel: ComboViewModel
-    private lateinit var deliveryZoneViewModel: DeliveryZoneViewModel
     private lateinit var cashRegisterViewModel: CashRegisterViewModel
+    private var firebaseManager: FirebaseManager? = null  // ✅ NUEVO
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var emptyView: TextView
@@ -74,14 +76,12 @@ class CreateOrderActivity : AppCompatActivity() {
                 deliveryZoneName = data.getStringExtra(DeliveryZonesActivity.EXTRA_ZONE) ?: ""
                 val address = data.getStringExtra(DeliveryZonesActivity.EXTRA_ADDRESS) ?: ""
 
-                // Actualizar UI
                 editTextCustomerAddress.setText(address)
                 textMapDistance.text = "Distancia: ${String.format("%.2f", deliveryDistance)} km"
                 textMapZone.text = "Zona: $deliveryZoneName"
                 deliveryCostTextView.text = "Costo de envío: $$deliveryPrice"
                 layoutMapInfo.visibility = View.VISIBLE
 
-                // Actualizar totales
                 updateTotals()
             }
         }
@@ -97,8 +97,14 @@ class CreateOrderActivity : AppCompatActivity() {
         orderViewModel = ViewModelProvider(this)[OrderViewModel::class.java]
         productViewModel = ViewModelProvider(this)[ProductViewModel::class.java]
         comboViewModel = ViewModelProvider(this)[ComboViewModel::class.java]
-        deliveryZoneViewModel = ViewModelProvider(this)[DeliveryZoneViewModel::class.java]
         cashRegisterViewModel = ViewModelProvider(this)[CashRegisterViewModel::class.java]
+
+        // ✅ NUEVO: Inicializar FirebaseManager para sync de comandas
+        try {
+            firebaseManager = FirebaseManager(AppDatabase.getDatabase(this))
+        } catch (e: Exception) {
+            android.util.Log.w("CreateOrderActivity", "⚠️ Firebase no disponible")
+        }
 
         initViews()
         setupRecyclerView()
@@ -112,7 +118,6 @@ class CreateOrderActivity : AppCompatActivity() {
         totalAmountTextView = findViewById(R.id.textViewTotalAmount)
         totalProfitTextView = findViewById(R.id.textViewTotalProfit)
         deliveryCostTextView = findViewById(R.id.textViewDeliveryCost)
-        spinnerDeliveryZone = findViewById(R.id.spinnerDeliveryZone)
         radioGroupPaymentMethod = findViewById(R.id.radioGroupPaymentMethod)
 
         editTextCustomerName = findViewById(R.id.editTextCustomerName)
@@ -148,40 +153,6 @@ class CreateOrderActivity : AppCompatActivity() {
         comboViewModel.allCombos.observe(this) { combos ->
             availableCombos = combos
         }
-
-        deliveryZoneViewModel.allActiveZones.observe(this) { zones ->
-            deliveryZones = zones
-            setupDeliveryZoneSpinner()
-        }
-    }
-
-    private fun setupDeliveryZoneSpinner() {
-        val zoneNames = mutableListOf("Sin zona de entrega")
-        zoneNames.addAll(deliveryZones.map { it.name })
-
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, zoneNames)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerDeliveryZone.adapter = adapter
-
-        spinnerDeliveryZone.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (position == 0) {
-                    selectedDeliveryZone = null
-                    // Si hay precio calculado del mapa, usarlo
-                    if (deliveryPrice > 0) {
-                        deliveryCostTextView.text = "Costo de envío: $deliveryPrice"
-                    } else {
-                        deliveryCostTextView.text = "Costo de envío: $0"
-                    }
-                } else {
-                    selectedDeliveryZone = deliveryZones[position - 1]
-                    deliveryCostTextView.text = "Costo de envío: $0 (usar mapa)"
-                }
-                updateTotals()
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
     }
 
     private fun setupListeners() {
@@ -205,19 +176,54 @@ class CreateOrderActivity : AppCompatActivity() {
 
     private fun showAddItemDialog() {
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_add_order_item, null)
-        val radioGroup = dialogView.findViewById<RadioGroup>(R.id.radioGroupItemType)
-        val radioProduct = dialogView.findViewById<RadioButton>(R.id.radioProduct)
-        val radioCombo = dialogView.findViewById<RadioButton>(R.id.radioCombo)
-        val spinner = dialogView.findViewById<Spinner>(R.id.spinnerItems)
-        val editTextQuantity = dialogView.findViewById<TextInputEditText>(R.id.editTextQuantity)
+        val radioGroup        = dialogView.findViewById<RadioGroup>(R.id.radioGroupItemType)
+        val radioProduct      = dialogView.findViewById<RadioButton>(R.id.radioProduct)
+        val radioCombo        = dialogView.findViewById<RadioButton>(R.id.radioCombo)
+        val spinner           = dialogView.findViewById<Spinner>(R.id.spinnerItems)
+        val editTextQuantity  = dialogView.findViewById<TextInputEditText>(R.id.editTextQuantity)
+        val editTextSearch    = dialogView.findViewById<android.widget.EditText>(R.id.editTextSearchItem)
+        val buttonClearSearch = dialogView.findViewById<android.widget.ImageButton>(R.id.buttonClearSearch)
+        val textNoResults     = dialogView.findViewById<android.widget.TextView>(R.id.textViewNoResults)
 
-        updateSpinner(spinner, true)
+        // Lista filtrada actualmente en el spinner
+        var itemsFiltrados = availableProducts.map { it.name }
 
+        fun actualizarSpinnerFiltrado(query: String, esProducto: Boolean) {
+            val listaCompleta = if (esProducto) availableProducts.map { it.name }
+            else availableCombos.map { it.name }
+            itemsFiltrados = if (query.isEmpty()) listaCompleta
+            else listaCompleta.filter { it.contains(query, ignoreCase = true) }
+
+            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, itemsFiltrados)
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spinner.adapter = adapter
+
+            textNoResults.visibility = if (itemsFiltrados.isEmpty()) View.VISIBLE else View.GONE
+            spinner.visibility       = if (itemsFiltrados.isEmpty()) View.GONE   else View.VISIBLE
+        }
+
+        // Carga inicial
+        actualizarSpinnerFiltrado("", true)
+
+        // Cambio de tipo (Producto / Combo) → resetea búsqueda y recarga
         radioGroup.setOnCheckedChangeListener { _, checkedId ->
-            when (checkedId) {
-                R.id.radioProduct -> updateSpinner(spinner, true)
-                R.id.radioCombo -> updateSpinner(spinner, false)
+            editTextSearch.text.clear()
+            actualizarSpinnerFiltrado("", checkedId == R.id.radioProduct)
+        }
+
+        // Búsqueda en tiempo real
+        editTextSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val q = s.toString().trim()
+                buttonClearSearch.visibility = if (q.isNotEmpty()) View.VISIBLE else View.GONE
+                actualizarSpinnerFiltrado(q, radioProduct.isChecked)
             }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        buttonClearSearch.setOnClickListener {
+            editTextSearch.text.clear()
         }
 
         val dialog = AlertDialog.Builder(this)
@@ -229,20 +235,27 @@ class CreateOrderActivity : AppCompatActivity() {
         }
 
         dialogView.findViewById<MaterialButton>(R.id.buttonAdd).setOnClickListener {
-            val isProduct = radioProduct.isChecked
-            val quantity = editTextQuantity.text.toString().toIntOrNull() ?: 1
+            val isProduct       = radioProduct.isChecked
+            val quantity        = editTextQuantity.text.toString().toIntOrNull() ?: 1
             val selectedPosition = spinner.selectedItemPosition
+
+            if (itemsFiltrados.isEmpty()) {
+                Toast.makeText(this, "No hay resultados para esa búsqueda", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             if (quantity <= 0) {
                 Toast.makeText(this, "La cantidad debe ser mayor a 0", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
+            // Obtener el item real desde la lista filtrada
+            val nombreSeleccionado = itemsFiltrados[selectedPosition]
+
             lifecycleScope.launch {
                 if (isProduct) {
-                    if (availableProducts.isNotEmpty()) {
-                        val product = availableProducts[selectedPosition]
-
+                    val product = availableProducts.firstOrNull { it.name == nombreSeleccionado }
+                    if (product != null) {
                         if (product.stock < quantity) {
                             Toast.makeText(
                                 this@CreateOrderActivity,
@@ -251,7 +264,6 @@ class CreateOrderActivity : AppCompatActivity() {
                             ).show()
                             return@launch
                         }
-
                         orderItems.add(
                             OrderItemData(
                                 productId = product.id,
@@ -265,10 +277,9 @@ class CreateOrderActivity : AppCompatActivity() {
                         adapter.notifyItemInserted(orderItems.size - 1)
                     }
                 } else {
-                    if (availableCombos.isNotEmpty()) {
-                        val combo = availableCombos[selectedPosition]
+                    val combo = availableCombos.firstOrNull { it.name == nombreSeleccionado }
+                    if (combo != null) {
                         val availableUnits = comboViewModel.calculateAvailableComboUnits(combo.id)
-
                         if (availableUnits < quantity) {
                             Toast.makeText(
                                 this@CreateOrderActivity,
@@ -277,16 +288,12 @@ class CreateOrderActivity : AppCompatActivity() {
                             ).show()
                             return@launch
                         }
-
                         val comboProducts = comboViewModel.getComboProducts(combo.id)
                         var totalCost = 0.0
                         for (cp in comboProducts) {
                             val product = productViewModel.getProductById(cp.productId)
-                            product?.let {
-                                totalCost += it.costPrice * cp.quantity
-                            }
+                            product?.let { totalCost += it.costPrice * cp.quantity }
                         }
-
                         orderItems.add(
                             OrderItemData(
                                 productId = null,
@@ -300,7 +307,6 @@ class CreateOrderActivity : AppCompatActivity() {
                         adapter.notifyItemInserted(orderItems.size - 1)
                     }
                 }
-
                 updateTotals()
                 updateEmptyView()
                 dialog.dismiss()
@@ -333,13 +339,7 @@ class CreateOrderActivity : AppCompatActivity() {
             totalProfit += (itemTotal - itemCost)
         }
 
-        // Usar precio del mapa si está disponible
-        val deliveryCost = if (deliveryPrice > 0) {
-            deliveryPrice.toDouble()
-        } else {
-            0.0
-        }
-
+        val deliveryCost = if (deliveryPrice > 0) deliveryPrice.toDouble() else 0.0
         totalAmount += deliveryCost
 
         totalAmountTextView.text = "$${String.format("%.2f", totalAmount)}"
@@ -373,15 +373,11 @@ class CreateOrderActivity : AppCompatActivity() {
                     totalProfit += (itemTotal - itemCost)
                 }
 
-                // Usar precio del mapa si está disponible
-                val deliveryCost = if (deliveryPrice > 0) {
-                    deliveryPrice.toDouble()
-                } else {
-                    0.0
-                }
-
+                val deliveryCost = if (deliveryPrice > 0) deliveryPrice.toDouble() else 0.0
                 totalAmount += deliveryCost
 
+                // ✅ CORRECCIÓN PRINCIPAL: Order genera UUID automáticamente en su definición.
+                // Ya no hay firebaseId = "" duplicado que cause el conflicto de índice único.
                 val order = Order(
                     date = System.currentTimeMillis(),
                     totalProfit = totalProfit,
@@ -399,6 +395,8 @@ class CreateOrderActivity : AppCompatActivity() {
 
                 orderViewModel.insert(order) { orderId ->
                     lifecycleScope.launch {
+
+                        // Guardar items de la comanda
                         for (item in orderItems) {
                             val orderItem = OrderItem(
                                 orderId = orderId,
@@ -410,6 +408,7 @@ class CreateOrderActivity : AppCompatActivity() {
                             )
                             orderViewModel.insertOrderItem(orderItem)
 
+                            // Descontar stock
                             if (item.productId != null) {
                                 productViewModel.subtractStock(item.productId, item.quantity)
                             } else if (item.comboId != null) {
@@ -423,8 +422,18 @@ class CreateOrderActivity : AppCompatActivity() {
                             }
                         }
 
-                        val currentCashRegister = cashRegisterViewModel.getCurrentOpenRegister()
+                        // ✅ NUEVO: Sincronizar comanda con Firebase
+                        try {
+                            val orderWithId = order.copy(id = orderId)
+                            val items = orderViewModel.getOrderItems(orderId)
+                            firebaseManager?.syncOrderToFirebase(orderWithId, items)
+                            android.util.Log.d("CreateOrderActivity", "☁️ Comanda #$orderId sincronizada con Firebase")
+                        } catch (e: Exception) {
+                            android.util.Log.w("CreateOrderActivity", "⚠️ Firebase sync falló (guardado local OK): ${e.message}")
+                        }
 
+                        // Registrar en caja si hay una abierta
+                        val currentCashRegister = cashRegisterViewModel.getCurrentOpenRegister()
                         if (currentCashRegister != null) {
                             val paymentMethod = when (radioGroupPaymentMethod.checkedRadioButtonId) {
                                 R.id.radioPaymentCash -> "EFECTIVO"
@@ -442,7 +451,6 @@ class CreateOrderActivity : AppCompatActivity() {
                                 date = System.currentTimeMillis(),
                                 orderId = orderId
                             )
-
                             cashRegisterViewModel.insertTransaction(transaction)
                         }
 

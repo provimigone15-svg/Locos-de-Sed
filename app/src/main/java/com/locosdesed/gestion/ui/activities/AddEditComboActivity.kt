@@ -1,17 +1,17 @@
 package com.locodesed.gestion.ui.activities
 
 import android.Manifest
-import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.provider.MediaStore
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -23,10 +23,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.TextInputEditText
-// 🔥 Importación corregida: Usar android.util.Log
-import android.util.Log
-// import com.google.firebase.crashlytics.buildtools.reloc.org.apache.commons.logging.Log // <-- Línea eliminada/comentada
 import com.locodesed.gestion.R
 import com.locodesed.gestion.data.model.Combo
 import com.locodesed.gestion.data.model.ComboProduct
@@ -40,195 +38,177 @@ import kotlinx.coroutines.withContext
 
 class AddEditComboActivity : AppCompatActivity() {
 
-
-
     private lateinit var comboViewModel: ComboViewModel
     private lateinit var productViewModel: ProductViewModel
-    private var comboId: Long = -1
+
+    private var comboId: Long = -1L
     private var currentCombo: Combo? = null
 
-    private lateinit var editTextName: TextInputEditText
-    private lateinit var editTextPrice: TextInputEditText
-    private lateinit var imageViewCombo: ImageView
-    private lateinit var buttonSelectImage: MaterialButton
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var emptyView: View
+    // ── Vistas ────────────────────────────────────────────────────────
+    private lateinit var imageViewComboPreview: ImageView
+    private lateinit var editTextComboName: TextInputEditText
+    private lateinit var editTextComboDesc: TextInputEditText
+    private lateinit var editTextComboPrice: TextInputEditText
+    private lateinit var editTextComboStock: TextInputEditText
+    private lateinit var textViewComboProfitValue: TextView
+    private lateinit var textViewComboProfitPct: TextView
+    private lateinit var recyclerViewComboProducts: RecyclerView
 
     private val selectedProducts = mutableListOf<ComboProductItem>()
-    private lateinit var adapter: ComboProductAdapter
+    private lateinit var comboProductAdapter: ComboProductAdapter
     private var availableProducts = listOf<Product>()
     private var selectedImageUri: Uri? = null
 
-
-    // Launcher para seleccionar imagen
-    private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let {
-            selectedImageUri = it
-            loadImage(it)
+    // ── Launchers de imagen ───────────────────────────────────────────
+    private val pickImageLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            uri?.let {
+                selectedImageUri = it
+                cargarImagenEnVista(it)
+                recalcularGanancia()
+            }
         }
-    }
 
-    // Launcher para permisos
-    private val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-        if (isGranted) {
-            pickImageLauncher.launch("image/*")
-        } else {
-            Toast.makeText(this, "Permiso denegado", Toast.LENGTH_SHORT).show()
+    private val requestPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) pickImageLauncher.launch("image/*")
+            else Toast.makeText(this, "Permiso denegado", Toast.LENGTH_SHORT).show()
         }
-    }
 
+    // ════════════════════════════════════════════════════════════════
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_edit_combo)
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        comboViewModel = ViewModelProvider(this)[ComboViewModel::class.java]
+        comboViewModel   = ViewModelProvider(this)[ComboViewModel::class.java]
         productViewModel = ViewModelProvider(this)[ProductViewModel::class.java]
 
-        initViews()
+        initVistas()
         setupRecyclerView()
-        loadProducts()
-
-        comboId = intent.getLongExtra("COMBO_ID", -1)
-
-        if (comboId != -1L) {
-            supportActionBar?.title = getString(R.string.edit_combo)
-            loadCombo()
-        } else {
-            supportActionBar?.title = getString(R.string.add_combo)
-        }
-
         setupListeners()
+        cargarProductosDisponibles()
+
+        comboId = intent.getLongExtra("COMBO_ID", -1L)
+        if (comboId != -1L) {
+            supportActionBar?.title = "Editar combo"
+            cargarComboExistente()
+        } else {
+            supportActionBar?.title = "Nuevo combo"
+        }
     }
 
-    private fun initViews() {
-        editTextName = findViewById(R.id.editTextComboName)
-        editTextPrice = findViewById(R.id.editTextComboPrice)
-        imageViewCombo = findViewById(R.id.imageViewCombo)
-        buttonSelectImage = findViewById(R.id.buttonSelectImage)
-        recyclerView = findViewById(R.id.recyclerViewSelectedProducts)
-        emptyView = findViewById(R.id.textViewEmptyProducts)
+    // ── Referencias de vistas ─────────────────────────────────────────
+    private fun initVistas() {
+        imageViewComboPreview   = findViewById(R.id.imageViewComboPreview)
+        editTextComboName       = findViewById(R.id.editTextComboName)
+        editTextComboPrice      = findViewById(R.id.editTextComboPrice)
+        textViewComboProfitValue = findViewById(R.id.textViewComboProfitValue)
+        textViewComboProfitPct  = findViewById(R.id.textViewComboProfitPct)
+        recyclerViewComboProducts = findViewById(R.id.recyclerViewComboProducts)
     }
 
+    // ── RecyclerView de productos del combo ───────────────────────────
     private fun setupRecyclerView() {
-        adapter = ComboProductAdapter(
+        comboProductAdapter = ComboProductAdapter(
             products = selectedProducts,
             onRemove = { position ->
                 selectedProducts.removeAt(position)
-                adapter.notifyItemRemoved(position)
-                updateEmptyView()
+                comboProductAdapter.notifyItemRemoved(position)
+                recalcularGanancia()
             }
         )
-        recyclerView.adapter = adapter
-        recyclerView.layoutManager = LinearLayoutManager(this)
-        updateEmptyView()
+        recyclerViewComboProducts.adapter = comboProductAdapter
+        recyclerViewComboProducts.layoutManager = LinearLayoutManager(this)
+        recyclerViewComboProducts.isNestedScrollingEnabled = false
     }
 
-    private fun loadProducts() {
+    // ── Listeners de botones ──────────────────────────────────────────
+    private fun setupListeners() {
+        // Elegir foto de la galería
+        findViewById<MaterialButton>(R.id.buttonSelectPhotoCombo).setOnClickListener {
+            pedirPermisoYAbrirGaleria()
+        }
+
+        // Agregar producto al combo
+        findViewById<MaterialButton>(R.id.buttonAddProductToCombo).setOnClickListener {
+            mostrarDialogoSeleccionProducto()
+        }
+
+        // Guardar combo
+        findViewById<MaterialButton>(R.id.buttonSaveCombo).setOnClickListener {
+            guardarCombo()
+        }
+
+        // Recalcular ganancia cada vez que cambia el precio
+        editTextComboPrice.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                recalcularGanancia()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+    }
+
+    // ── Cargar lista de productos disponibles ─────────────────────────
+    private fun cargarProductosDisponibles() {
         productViewModel.allProducts.observe(this) { products ->
             availableProducts = products
         }
     }
 
-    /**
-     * 🔥 FUNCIÓN CORREGIDA: Incluye la lógica para manejar IDs de productos rotos.
-     */
-    private fun loadCombo() {
+    // ── Cargar combo existente para editar ────────────────────────────
+    private fun cargarComboExistente() {
         lifecycleScope.launch {
             currentCombo = comboViewModel.getComboById(comboId)
             currentCombo?.let { combo ->
-                // ... (código para cargar nombre, precio e imagen)
 
-                // Cargar componentes del combo
+                withContext(Dispatchers.Main) {
+                    editTextComboName.setText(combo.name)
+                    editTextComboPrice.setText(combo.salePrice.toString())
+
+                    if (combo.imageUri.isNotEmpty()) {
+                        Glide.with(this@AddEditComboActivity)
+                            .load(combo.imageUri)
+                            .placeholder(R.drawable.ic_placeholder)
+                            .error(R.drawable.ic_placeholder)
+                            .centerCrop()
+                            .into(imageViewComboPreview)
+                        selectedImageUri = Uri.parse(combo.imageUri)
+                    }
+                }
+
+                // Cargar productos del combo
                 val comboProducts = comboViewModel.getComboProducts(combo.id)
-                selectedProducts.clear() // Limpiar antes de recargar
+                selectedProducts.clear()
 
-                for (comboProduct in comboProducts) {
+                for (cp in comboProducts) {
+                    var producto = productViewModel.getProductById(cp.productId)
 
-                    // 1. Intentar obtener el producto por el ID local almacenado (el ID viejo/roto)
-                    var product = productViewModel.getProductById(comboProduct.productId)
-
-                    // 🔥 2. Si el producto NO se encuentra (ID roto por sincronización/reemplazo)
-                    if (product == null) {
-                        // 3. Obtener el firebaseId (estable) usando el ID local viejo como PUENTE
-                        val productFirebaseId = productViewModel.getFirebaseIdByProductId(comboProduct.productId)
-
-                        if (!productFirebaseId.isNullOrEmpty()) {
-                            // 4. Usar el firebaseId para obtener el producto con el ID local NUEVO
-                            product = productViewModel.getProductByFirebaseId(productFirebaseId)
-                            if (product != null) {
-                                Log.d("AddEditCombo", "✅ Producto de combo recuperado por firebaseId: ${product.name}")
-                            } else {
-                                Log.w("AddEditCombo", "⚠️ Producto de combo no encontrado por firebaseId: $productFirebaseId")
-                            }
-                        } else {
-                            Log.w("AddEditCombo", "⚠️ No se encontró firebaseId para el ID roto: ${comboProduct.productId}")
+                    // Fallback por firebaseId si el ID local cambió
+                    if (producto == null) {
+                        val fbId = productViewModel.getFirebaseIdByProductId(cp.productId)
+                        if (!fbId.isNullOrEmpty()) {
+                            producto = productViewModel.getProductByFirebaseId(fbId)
                         }
                     }
 
-                    // 5. Agregar el producto (nuevo o recuperado)
-                    product?.let {
-                        selectedProducts.add(
-                            ComboProductItem(
-                                product = it,
-                                quantity = comboProduct.quantity
-                            )
-                        )
+                    producto?.let {
+                        selectedProducts.add(ComboProductItem(it, cp.quantity))
                     }
                 }
-                adapter.notifyDataSetChanged()
-                updateEmptyView()
+
+                withContext(Dispatchers.Main) {
+                    comboProductAdapter.notifyDataSetChanged()
+                    recalcularGanancia()
+                }
             }
         }
     }
 
-    private fun setupListeners() {
-        buttonSelectImage.setOnClickListener {
-            checkPermissionAndSelectImage()
-        }
-
-        findViewById<MaterialButton>(R.id.buttonAddProduct).setOnClickListener {
-            showProductSelectionDialog()
-        }
-
-        findViewById<MaterialButton>(R.id.buttonSaveCombo).setOnClickListener {
-            saveCombo()
-        }
-    }
-
-    private fun checkPermissionAndSelectImage() {
-        when {
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.READ_MEDIA_IMAGES
-            ) == PackageManager.PERMISSION_GRANTED -> {
-                pickImageLauncher.launch("image/*")
-            }
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            ) == PackageManager.PERMISSION_GRANTED -> {
-                pickImageLauncher.launch("image/*")
-            }
-            else -> {
-                requestPermissionLauncher.launch(Manifest.permission.READ_MEDIA_IMAGES)
-            }
-        }
-    }
-
-    private fun loadImage(uri: Uri) {
-        Glide.with(this)
-            .load(uri)
-            .placeholder(R.drawable.ic_placeholder)
-            .error(R.drawable.ic_placeholder)
-            .centerCrop()
-            .into(imageViewCombo)
-
-        imageViewCombo.visibility = View.VISIBLE
-    }
-
-    private fun showProductSelectionDialog() {
+    // ── Diálogo para agregar producto al combo ────────────────────────
+    private fun mostrarDialogoSeleccionProducto() {
         if (availableProducts.isEmpty()) {
             Toast.makeText(this, "No hay productos disponibles", Toast.LENGTH_SHORT).show()
             return
@@ -238,8 +218,8 @@ class AddEditComboActivity : AppCompatActivity() {
         val spinner = dialogView.findViewById<Spinner>(R.id.spinnerProducts)
         val editTextQuantity = dialogView.findViewById<TextInputEditText>(R.id.editTextQuantity)
 
-        val productNames = availableProducts.map { it.name }
-        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, productNames)
+        val nombres = availableProducts.map { it.name }
+        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, nombres)
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinner.adapter = spinnerAdapter
 
@@ -252,103 +232,130 @@ class AddEditComboActivity : AppCompatActivity() {
         }
 
         dialogView.findViewById<MaterialButton>(R.id.buttonAdd).setOnClickListener {
-            val selectedPosition = spinner.selectedItemPosition
-            val quantity = editTextQuantity.text.toString().toIntOrNull() ?: 1
+            val pos      = spinner.selectedItemPosition
+            val cantidad = editTextQuantity.text.toString().toIntOrNull() ?: 1
 
-            if (quantity <= 0) {
+            if (cantidad <= 0) {
                 Toast.makeText(this, "La cantidad debe ser mayor a 0", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val selectedProduct = availableProducts[selectedPosition]
+            val productoSeleccionado = availableProducts[pos]
+            val existeIndex = selectedProducts.indexOfFirst { it.product.id == productoSeleccionado.id }
 
-            val existingIndex = selectedProducts.indexOfFirst { it.product.id == selectedProduct.id }
-            if (existingIndex != -1) {
-                selectedProducts[existingIndex] = selectedProducts[existingIndex].copy(quantity = quantity)
-                adapter.notifyItemChanged(existingIndex)
+            if (existeIndex != -1) {
+                selectedProducts[existeIndex] = selectedProducts[existeIndex].copy(quantity = cantidad)
+                comboProductAdapter.notifyItemChanged(existeIndex)
             } else {
-                selectedProducts.add(ComboProductItem(selectedProduct, quantity))
-                adapter.notifyItemInserted(selectedProducts.size - 1)
+                selectedProducts.add(ComboProductItem(productoSeleccionado, cantidad))
+                comboProductAdapter.notifyItemInserted(selectedProducts.size - 1)
             }
 
-            updateEmptyView()
+            recalcularGanancia()
             dialog.dismiss()
         }
 
         dialog.show()
     }
 
-    private fun saveCombo() {
-        val name = editTextName.text.toString().trim()
-        val priceText = editTextPrice.text.toString().trim()
+    // ── Calcular y mostrar ganancia estimada ──────────────────────────
+    private fun recalcularGanancia() {
+        val precioVenta = editTextComboPrice.text.toString().toDoubleOrNull() ?: 0.0
 
-        if (name.isEmpty()) {
+        // Costo = suma de (costPrice * cantidad) de cada producto del combo
+        val costoTotal = selectedProducts.sumOf { item ->
+            item.product.costPrice * item.quantity
+        }
+
+        val ganancia    = precioVenta - costoTotal
+        val porcentaje  = if (costoTotal > 0) (ganancia / costoTotal * 100) else 0.0
+
+        textViewComboProfitValue.text = "$${String.format("%,.2f", ganancia)}"
+        textViewComboProfitPct.text   = "${String.format("%.1f", porcentaje)}%"
+
+        // Color: positivo = cian, negativo = rojo
+        val color = if (ganancia >= 0) Color.parseColor("#00D4FF") else Color.parseColor("#FF3D3D")
+        textViewComboProfitValue.setTextColor(color)
+        textViewComboProfitPct.setTextColor(color)
+    }
+
+    // ── Guardar combo ─────────────────────────────────────────────────
+    private fun guardarCombo() {
+        val nombre = editTextComboName.text.toString().trim()
+        val precio = editTextComboPrice.text.toString().toDoubleOrNull() ?: 0.0
+
+        if (nombre.isEmpty()) {
             Toast.makeText(this, "El nombre es obligatorio", Toast.LENGTH_SHORT).show()
             return
         }
-
         if (selectedProducts.isEmpty()) {
-            Toast.makeText(this, "Debes agregar al menos un producto", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Agregá al menos un producto al combo", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val price = priceText.toDoubleOrNull() ?: 0.0
+        // Si no se eligió imagen nueva, conservar la imagen anterior
+        val imagenAGuardar = selectedImageUri?.toString() ?: currentCombo?.imageUri ?: ""
 
         val combo = Combo(
-            id = if (comboId != -1L) comboId else 0,
-            name = name,
-            salePrice = price,
-            imageUri = selectedImageUri?.toString() ?: ""
+            id        = if (comboId != -1L) comboId else 0L,
+            name      = nombre,
+            salePrice = precio,
+            imageUri  = imagenAGuardar
         )
 
-        // Mapear los productos
         val comboProducts = selectedProducts.map { item ->
             ComboProduct(
-                comboId = 0, // Se actualizará automáticamente en el DAO
-                productId = item.product.id, // ID local ACTUAL
-                quantity = item.quantity
+                comboId   = 0L,
+                productId = item.product.id,
+                quantity  = item.quantity
             )
         }
 
         lifecycleScope.launch {
             try {
-                android.util.Log.d("AddEditComboActivity", "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-                android.util.Log.d("AddEditComboActivity", "💾 Guardando combo: $name")
-                android.util.Log.d("AddEditComboActivity", "   Productos: ${comboProducts.size}")
+                Log.d("AddEditComboActivity", "💾 Guardando combo: $nombre")
+                val finalId = comboViewModel.saveComboWithImageAndSync(
+                    this@AddEditComboActivity, combo, comboProducts
+                )
+                Log.d("AddEditComboActivity", "✅ Guardado con ID: $finalId")
 
-                // 🔥 USAR LA FUNCIÓN TRANSACCIONAL QUE GUARDA TODO DE UNA VEZ
-                val finalComboId = comboViewModel.saveComboWithImageAndSync(this@AddEditComboActivity, combo, comboProducts)
-
-                android.util.Log.d("AddEditComboActivity", "✅ Combo guardado con ID: $finalComboId")
-
-                // ✅ AHORA SÍ mostrar mensaje y cerrar
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        this@AddEditComboActivity,
-                        getString(R.string.success_saved),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(this@AddEditComboActivity, "✅ Combo guardado", Toast.LENGTH_SHORT).show()
                     finish()
                 }
 
             } catch (e: Exception) {
-                android.util.Log.e("AddEditComboActivity", "❌ Error guardando: ${e.message}", e)
+                Log.e("AddEditComboActivity", "❌ Error guardando: ${e.message}", e)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        this@AddEditComboActivity,
-                        "Error: ${e.message}",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(this@AddEditComboActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
+    // ── Permiso + abrir galería ───────────────────────────────────────
+    private fun pedirPermisoYAbrirGaleria() {
+        when {
+            ContextCompat.checkSelfPermission(
+                this, Manifest.permission.READ_MEDIA_IMAGES
+            ) == PackageManager.PERMISSION_GRANTED -> pickImageLauncher.launch("image/*")
 
+            ContextCompat.checkSelfPermission(
+                this, Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED -> pickImageLauncher.launch("image/*")
 
-    private fun updateEmptyView() {
-        emptyView.visibility = if (selectedProducts.isEmpty()) View.VISIBLE else View.GONE
-        recyclerView.visibility = if (selectedProducts.isEmpty()) View.GONE else View.VISIBLE
+            else -> requestPermissionLauncher.launch(Manifest.permission.READ_MEDIA_IMAGES)
+        }
+    }
+
+    // ── Mostrar imagen elegida ────────────────────────────────────────
+    private fun cargarImagenEnVista(uri: Uri) {
+        Glide.with(this)
+            .load(uri)
+            .placeholder(R.drawable.ic_placeholder)
+            .error(R.drawable.ic_placeholder)
+            .centerCrop()
+            .into(imageViewComboPreview)
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -356,6 +363,7 @@ class AddEditComboActivity : AppCompatActivity() {
         return true
     }
 
+    // ── Data class de ítem del combo ──────────────────────────────────
     data class ComboProductItem(
         val product: Product,
         val quantity: Int

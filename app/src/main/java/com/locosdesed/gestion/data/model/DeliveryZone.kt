@@ -29,10 +29,10 @@ object DeliveryPricing {
     fun calculateDeliveryPrice(distanceKm: Double, isComplexZone: Boolean = false): Int {
         val basePrice = when {
             distanceKm <= 3.0 -> 1500    // 0-3km
-            distanceKm <= 4.0 -> 2000    // 3-4km
-            distanceKm <= 5.0 -> 2500    // 4-5km
-            distanceKm <= 6.0 -> 3000    // 5-6km
-            distanceKm <= 7.0 -> 3500    // 7-8km
+            distanceKm <= 4.5 -> 2000    // 3-4km
+            distanceKm <= 5.5 -> 2500    // 4-5km
+            distanceKm <= 6.5 -> 3000    // 5-6km
+            distanceKm <= 7.5 -> 3500    // 7-8km
             distanceKm <= 11.0 -> 4000   // 8-12km
             else -> 4500                 // +12km
         }

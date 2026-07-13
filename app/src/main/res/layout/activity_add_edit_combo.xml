@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    activity_add_edit_combo.xml  ·  Locos de Sed
+    USA @color/ — cambia solo entre día y noche sin duplicar archivos
+-->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -10,13 +16,59 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
+        <!-- IMAGEN -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardImageCombo"
+            android:layout_width="180dp"
+            android:layout_height="180dp"
+            app:cardBackgroundColor="@color/card_background"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/outline"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <ImageView
+                android:id="@+id/imageViewComboPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:contentDescription="Vista previa del combo"
+                android:src="@android:drawable/ic_menu_gallery" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Botón elegir foto -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonSelectPhotoCombo"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Elegir foto de galería"
+            android:textColor="@color/primary"
+            android:layout_marginTop="10dp"
+            app:strokeColor="@color/outline"
+            app:icon="@android:drawable/ic_menu_gallery"
+            app:iconTint="@color/primary"
+            app:cornerRadius="10dp"
+            app:layout_constraintTop_toBottomOf="@id/cardImageCombo"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- NOMBRE -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/textInputLayoutComboName"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:hint="@string/combo_name"
-            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="16dp"
+            android:hint="Nombre del combo"
+            app:boxStrokeColor="@color/outline"
+            app:boxBackgroundColor="@color/card_background"
+            app:hintTextColor="@color/primary"
+            app:layout_constraintTop_toBottomOf="@id/buttonSelectPhotoCombo"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
@@ -24,18 +76,24 @@
                 android:id="@+id/editTextComboName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text" />
+                android:inputType="textCapWords"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- PRECIO -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/textInputLayoutComboPrice"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="@string/combo_price"
+            android:layout_marginTop="12dp"
+            android:hint="Precio de venta"
             app:prefixText="$"
+            app:boxStrokeColor="@color/outline"
+            app:boxBackgroundColor="@color/card_background"
+            app:hintTextColor="@color/primary"
             app:layout_constraintTop_toBottomOf="@id/textInputLayoutComboName"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -44,91 +102,120 @@
                 android:id="@+id/editTextComboPrice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="numberDecimal" />
-            <!-- Agregar después del AppBarLayout o al inicio del contenido -->
+                android:inputType="numberDecimal"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- GANANCIA -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardViewComboProfit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/card_background"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/outline_variant"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/textInputLayoutComboPrice"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
             <LinearLayout
-                android:id="@+id/layoutImage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp"
-                android:gravity="center">
+                android:padding="14dp">
 
-                <ImageView
-                    android:id="@+id/imageViewCombo"
-                    android:layout_width="200dp"
-                    android:layout_height="200dp"
-                    android:scaleType="centerCrop"
-                    android:background="@color/background"
-                    android:visibility="gone"
-                    android:contentDescription="Imagen del combo" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonSelectImage"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="📷 Seleccionar Imagen"
-                    app:icon="@android:drawable/ic_menu_camera" />
+                    android:text="Ganancia estimada"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/textViewComboProfitValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="$0,00"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/profit_positive"
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:id="@+id/textViewComboProfitPct"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0%"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="2dp" />
 
             </LinearLayout>
-        </com.google.android.material.textfield.TextInputLayout>
 
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- TÍTULO PRODUCTOS -->
         <TextView
-            android:id="@+id/textViewProductsLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/combo_products"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            app:layout_constraintTop_toBottomOf="@id/textInputLayoutComboPrice"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerViewSelectedProducts"
+            android:id="@+id/labelProductosCombo"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:nestedScrollingEnabled="false"
-            app:layout_constraintTop_toBottomOf="@id/textViewProductsLabel"
+            android:layout_marginTop="20dp"
+            android:text="Productos del combo"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/primary"
+            android:letterSpacing="0.05"
+            app:layout_constraintTop_toBottomOf="@id/cardViewComboProfit"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <TextView
-            android:id="@+id/textViewEmptyProducts"
-            android:layout_width="wrap_content"
+        <!-- LISTA PRODUCTOS -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerViewComboProducts"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
             android:layout_marginTop="8dp"
-            android:text="No hay productos agregados"
-            android:textSize="14sp"
-            android:textColor="@color/text_secondary"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/textViewProductsLabel"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/labelProductosCombo"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
+        <!-- AGREGAR PRODUCTO -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonAddProduct"
+            android:id="@+id/buttonAddProductToCombo"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/add_product_to_combo"
-            android:layout_marginTop="22dp"
+            android:text="+ Agregar producto"
+            android:textColor="@color/primary"
+            android:layout_marginTop="8dp"
+            app:strokeColor="@color/outline"
             app:icon="@android:drawable/ic_input_add"
-            app:layout_constraintTop_toBottomOf="@id/recyclerViewSelectedProducts"
+            app:iconTint="@color/primary"
+            app:cornerRadius="10dp"
+            app:layout_constraintTop_toBottomOf="@id/recyclerViewComboProducts"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
+        <!-- GUARDAR -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonSaveCombo"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="@string/save"
+            android:layout_height="56dp"
+            android:text="Guardar combo"
+            android:textSize="16sp"
+            android:textColor="@color/on_primary"
+            android:textStyle="bold"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="16dp"
-            app:layout_constraintTop_toBottomOf="@id/buttonAddProduct"
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="14dp"
+            app:layout_constraintTop_toBottomOf="@id/buttonAddProductToCombo"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />

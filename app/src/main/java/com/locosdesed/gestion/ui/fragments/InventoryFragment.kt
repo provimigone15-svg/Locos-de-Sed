@@ -28,6 +28,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.locodesed.gestion.R
 import com.locodesed.gestion.data.database.AppDatabase
+import com.locodesed.gestion.data.model.Product
 import com.locodesed.gestion.ui.activities.AddEditProductActivity
 import com.locodesed.gestion.ui.activities.BarcodeScannerActivity
 import com.locodesed.gestion.ui.adapters.ProductAdapter
@@ -48,11 +49,16 @@ class InventoryFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var buttonToggleView: MaterialButton
 
-    // 🔥 ELEMENTOS DE SINCRONIZACIÓN (opcionales)
     private var syncBadge: MaterialCardView? = null
     private var textPendingSync: TextView? = null
 
     private var currentViewType = ViewType.CARD
+
+    private enum class FiltroActivo { TODOS, STOCK_BAJO, STOCK_CRITICO }
+    private var filtroActivo = FiltroActivo.TODOS
+    private var queryActual = ""
+
+    private var todosLosProductos = listOf<Product>()
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -93,15 +99,11 @@ class InventoryFragment : Fragment() {
         try {
             android.util.Log.d("InventoryFragment", "🚀 Iniciando fragment...")
 
-            // Cargar vista guardada
             currentViewType = ViewTypeManager.getInventoryViewType(requireContext())
 
             productViewModel = ViewModelProvider(this)[ProductViewModel::class.java]
-            android.util.Log.d("InventoryFragment", "✅ ViewModel creado")
 
-            // 🔥 INICIALIZAR FIREBASE MANAGER (opcional)
             initializeFirebase()
-
             setupRecyclerView(view)
             setupToggleButton(view)
             setupSearch(view)
@@ -109,13 +111,8 @@ class InventoryFragment : Fragment() {
             setupFabs(view)
             setupSyncBadge(view)
 
-            // Observar productos por defecto
-            observeProducts(productViewModel.allProducts)
-
-            // 🔥 OBSERVAR ESTADO DE SINCRONIZACIÓN
+            observeProductsUnico()
             observeSyncStatus()
-
-            // 🔄 SINCRONIZAR AL INICIAR (si Firebase está disponible)
             performInitialSync()
 
             android.util.Log.d("InventoryFragment", "✅ Fragment inicializado")
@@ -126,18 +123,39 @@ class InventoryFragment : Fragment() {
         }
     }
 
-    /**
-     * 🔥 Inicializar Firebase de forma SEGURA
-     */
     private fun initializeFirebase() {
         try {
             val database = AppDatabase.getDatabase(requireContext())
             firebaseManager = FirebaseManager(database)
-            android.util.Log.d("InventoryFragment", "✅ FirebaseManager inicializado")
         } catch (e: Exception) {
             android.util.Log.w("InventoryFragment", "⚠️ Firebase no disponible: ${e.message}")
             firebaseManager = null
         }
+    }
+
+    private fun observeProductsUnico() {
+        productViewModel.allProducts.observe(viewLifecycleOwner) { productos ->
+            todosLosProductos = productos
+            aplicarFiltro()
+        }
+    }
+
+    private fun aplicarFiltro() {
+        val porFiltro = when (filtroActivo) {
+            FiltroActivo.TODOS -> todosLosProductos
+            FiltroActivo.STOCK_BAJO -> todosLosProductos.filter { it.isLowStock() }
+            FiltroActivo.STOCK_CRITICO -> todosLosProductos.filter { it.isCriticalStock() }
+        }
+
+        val resultado = if (queryActual.isEmpty()) {
+            porFiltro
+        } else {
+            porFiltro.filter { it.name.contains(queryActual, ignoreCase = true) }
+        }
+
+        adapter.submitList(resultado)
+        view?.findViewById<View>(R.id.textViewEmpty)?.visibility =
+            if (resultado.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun setupRecyclerView(view: View) {
@@ -148,15 +166,11 @@ class InventoryFragment : Fragment() {
             onAddStock = { product ->
                 productViewModel.addStock(product.id, 1)
                 Toast.makeText(requireContext(), "Stock agregado", Toast.LENGTH_SHORT).show()
-
-                // 🔥 La sincronización se hace automáticamente en ProductViewModel
             },
             onSubtractStock = { product ->
                 if (product.stock > 0) {
                     productViewModel.subtractStock(product.id, 1)
                     Toast.makeText(requireContext(), "Stock restado", Toast.LENGTH_SHORT).show()
-
-                    // 🔥 La sincronización se hace automáticamente en ProductViewModel
                 }
             },
             onEdit = { product ->
@@ -187,14 +201,8 @@ class InventoryFragment : Fragment() {
 
         buttonToggleView.setOnClickListener {
             it.animatePress()
-
-            // Cambiar tipo de vista
             currentViewType = if (currentViewType == ViewType.CARD) ViewType.GRID else ViewType.CARD
-
-            // Guardar preferencia
             ViewTypeManager.saveInventoryViewType(requireContext(), currentViewType)
-
-            // Actualizar UI
             updateToggleIcon()
             adapter.setViewType(currentViewType)
             updateLayoutManager()
@@ -212,17 +220,12 @@ class InventoryFragment : Fragment() {
 
     private fun setupSearch(view: View) {
         searchEditText = view.findViewById(R.id.searchEditText)
-
         searchEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                val query = s.toString().trim()
-                if (query.isEmpty()) {
-                    observeProducts(productViewModel.allProducts)
-                } else {
-                    observeProducts(productViewModel.searchProducts(query))
-                }
+                queryActual = s.toString().trim()
+                aplicarFiltro()
             }
         })
     }
@@ -230,20 +233,26 @@ class InventoryFragment : Fragment() {
     private fun setupFilters(view: View) {
         view.findViewById<Chip>(R.id.chipAll).setOnClickListener {
             it.animatePress()
+            filtroActivo = FiltroActivo.TODOS
+            queryActual = ""
             searchEditText.text?.clear()
-            observeProducts(productViewModel.allProducts)
+            aplicarFiltro()
         }
 
         view.findViewById<Chip>(R.id.chipLowStock).setOnClickListener {
             it.animatePress()
+            filtroActivo = FiltroActivo.STOCK_BAJO
+            queryActual = ""
             searchEditText.text?.clear()
-            observeProducts(productViewModel.lowStockProducts)
+            aplicarFiltro()
         }
 
         view.findViewById<Chip>(R.id.chipCriticalStock).setOnClickListener {
             it.animatePress()
+            filtroActivo = FiltroActivo.STOCK_CRITICO
+            queryActual = ""
             searchEditText.text?.clear()
-            observeProducts(productViewModel.criticalStockProducts)
+            aplicarFiltro()
         }
     }
 
@@ -259,52 +268,39 @@ class InventoryFragment : Fragment() {
         }
     }
 
-    // 🔥 CONFIGURAR BADGE DE SINCRONIZACIÓN (opcional - si existe en el layout)
     private fun setupSyncBadge(view: View) {
         try {
             syncBadge = view.findViewById(R.id.syncBadge)
             textPendingSync = view.findViewById(R.id.textPendingSync)
-
-            // Click en el badge para sincronizar manualmente
             syncBadge?.setOnClickListener {
                 it.animatePress()
                 performManualSync()
             }
         } catch (e: Exception) {
-            // El badge no existe en el layout - no pasa nada
             android.util.Log.d("InventoryFragment", "Badge de sync no disponible en el layout")
         }
     }
 
-    // 🔥 OBSERVAR ESTADO DE SINCRONIZACIÓN
     private fun observeSyncStatus() {
         productViewModel.syncStatus.observe(viewLifecycleOwner) { status ->
             when (status) {
-                is ProductViewModel.SyncStatus.Idle -> {
-                    hideSyncBadge()
-                }
-                is ProductViewModel.SyncStatus.Syncing -> {
-                    showSyncBadge("Sincronizando...")
-                }
+                is ProductViewModel.SyncStatus.Idle -> hideSyncBadge()
+                is ProductViewModel.SyncStatus.Syncing -> showSyncBadge("Sincronizando...")
                 is ProductViewModel.SyncStatus.Success -> {
                     hideSyncBadge()
                     saveLastSyncTime()
                 }
-                is ProductViewModel.SyncStatus.Error -> {
-                    showSyncBadge("Error - Toca para reintentar")
-                }
+                is ProductViewModel.SyncStatus.Error -> showSyncBadge("Error - Toca para reintentar")
             }
         }
     }
 
-    // 🔥 SINCRONIZACIÓN INICIAL
     private fun performInitialSync() {
         firebaseManager?.let {
             lifecycleScope.launch {
                 try {
                     showSyncBadge("Sincronizando...")
                     productViewModel.syncFromFirebase()
-                    android.util.Log.d("InventoryFragment", "✅ Sincronización inicial completada")
                 } catch (e: Exception) {
                     android.util.Log.w("InventoryFragment", "⚠️ Error en sync inicial: ${e.message}")
                 }
@@ -312,7 +308,6 @@ class InventoryFragment : Fragment() {
         }
     }
 
-    // 🔥 SINCRONIZACIÓN MANUAL
     private fun performManualSync() {
         firebaseManager?.let {
             lifecycleScope.launch {
@@ -320,7 +315,6 @@ class InventoryFragment : Fragment() {
                     showSyncBadge("Sincronizando...")
                     productViewModel.processPendingSync()
                     productViewModel.syncFromFirebase()
-
                     showSyncMessage("✅ Sincronización completada", false)
                     hideSyncBadge()
                     saveLastSyncTime()
@@ -334,7 +328,6 @@ class InventoryFragment : Fragment() {
         }
     }
 
-    // 🔥 MOSTRAR/OCULTAR BADGE DE SYNC
     private fun showSyncBadge(message: String) {
         syncBadge?.visibility = View.VISIBLE
         textPendingSync?.text = message
@@ -344,7 +337,6 @@ class InventoryFragment : Fragment() {
         syncBadge?.visibility = View.GONE
     }
 
-    // 🔥 MOSTRAR MENSAJES DE SYNC CON SNACKBAR
     private fun showSyncMessage(message: String, isError: Boolean) {
         view?.let { rootView ->
             Snackbar.make(rootView, message, Snackbar.LENGTH_SHORT).apply {
@@ -358,18 +350,9 @@ class InventoryFragment : Fragment() {
         }
     }
 
-    // 🔥 GUARDAR/OBTENER ÚLTIMA SINCRONIZACIÓN
     private fun saveLastSyncTime() {
         val prefs = requireContext().getSharedPreferences("sync_prefs", Context.MODE_PRIVATE)
         prefs.edit().putLong("last_sync_time", System.currentTimeMillis()).apply()
-    }
-
-    private fun observeProducts(liveData: androidx.lifecycle.LiveData<List<com.locodesed.gestion.data.model.Product>>) {
-        liveData.observe(viewLifecycleOwner) { products ->
-            adapter.submitList(products)
-            view?.findViewById<View>(R.id.textViewEmpty)?.visibility =
-                if (products.isEmpty()) View.VISIBLE else View.GONE
-        }
     }
 
     private fun checkCameraPermissionAndScan() {
@@ -377,18 +360,13 @@ class InventoryFragment : Fragment() {
             ContextCompat.checkSelfPermission(
                 requireContext(),
                 Manifest.permission.CAMERA
-            ) == PackageManager.PERMISSION_GRANTED -> {
-                openBarcodeScanner()
-            }
-            else -> {
-                requestPermissionLauncher.launch(Manifest.permission.CAMERA)
-            }
+            ) == PackageManager.PERMISSION_GRANTED -> openBarcodeScanner()
+            else -> requestPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
     private fun openBarcodeScanner() {
-        val intent = Intent(requireContext(), BarcodeScannerActivity::class.java)
-        barcodeScannerLauncher.launch(intent)
+        barcodeScannerLauncher.launch(Intent(requireContext(), BarcodeScannerActivity::class.java))
     }
 
     private fun handleScannedBarcode(barcode: String) {
@@ -401,8 +379,6 @@ class InventoryFragment : Fragment() {
                     "Stock agregado a ${product.name}",
                     Toast.LENGTH_SHORT
                 ).show()
-
-                // 🔥 La sincronización se hace automáticamente en ProductViewModel
             } else {
                 Toast.makeText(
                     requireContext(),
@@ -415,8 +391,6 @@ class InventoryFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-
-        // 🔥 PROCESAR COLA AL VOLVER AL FRAGMENT
         firebaseManager?.let {
             lifecycleScope.launch {
                 try {

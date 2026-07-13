@@ -7,17 +7,13 @@ import com.google.firebase.ktx.Firebase
 import com.locodesed.gestion.data.database.AppDatabase
 import com.locodesed.gestion.data.model.Product
 import com.locodesed.gestion.data.model.Order
+import com.locodesed.gestion.data.model.OrderItem
 import com.locodesed.gestion.data.model.Combo
 import com.locodesed.gestion.data.model.ComboProduct
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-/**
- * 🔥 VERSIÓN SIMPLIFICADA
- * - Firebase = Fuente de verdad (usa document ID como identificador único)
- * - Room = Caché local (se limpia y recarga desde Firebase)
- */
 class FirebaseManager(private val database: AppDatabase) {
 
     private val firestore: FirebaseFirestore = Firebase.firestore
@@ -29,17 +25,13 @@ class FirebaseManager(private val database: AppDatabase) {
     private val syncQueue = mutableListOf<SyncQueueItem>()
 
     // ========================================
-    // PRODUCTOS - VERSIÓN SIMPLIFICADA
+    // PRODUCTOS
     // ========================================
 
-    /**
-     * Guardar producto localmente Y subirlo a Firebase
-     */
     suspend fun saveProduct(product: Product) = withContext(Dispatchers.IO) {
         try {
             val productDao = database.productDao()
 
-            // 1. Si es nuevo (id=0), insertarlo localmente primero
             val localId = if (product.id == 0L) {
                 productDao.insert(product)
             } else {
@@ -47,23 +39,17 @@ class FirebaseManager(private val database: AppDatabase) {
                 product.id
             }
 
-            // 2. Asegurar que tiene firebaseId (usar el ID local si está vacío)
             val firebaseId = if (product.firebaseId.isEmpty()) {
                 localId.toString()
             } else {
                 product.firebaseId
             }
 
-            // 3. Actualizar el producto con el firebaseId correcto
-            val productWithFirebaseId = product.copy(
-                id = localId,
-                firebaseId = firebaseId
-            )
+            val productWithFirebaseId = product.copy(id = localId, firebaseId = firebaseId)
             productDao.update(productWithFirebaseId)
 
             Log.d(TAG, "✅ Producto guardado localmente: ${product.name} (ID: $localId, firebaseId: $firebaseId)")
 
-            // 4. Subir a Firebase usando el firebaseId como document ID
             uploadProductToFirebase(productWithFirebaseId)
 
         } catch (e: Exception) {
@@ -71,14 +57,11 @@ class FirebaseManager(private val database: AppDatabase) {
         }
     }
 
-    /**
-     * Subir un producto a Firebase
-     */
     private suspend fun uploadProductToFirebase(product: Product) {
         try {
             val productMap = mapOf(
                 "id" to product.id,
-                "firebaseId" to product.firebaseId, // 🔥 AGREGAR ESTO
+                "firebaseId" to product.firebaseId,
                 "name" to product.name,
                 "imageUri" to product.imageUri,
                 "stock" to product.stock,
@@ -91,7 +74,6 @@ class FirebaseManager(private val database: AppDatabase) {
                 "lastModified" to System.currentTimeMillis()
             )
 
-            // 🔥 USAR firebaseId como document ID (en lugar del ID local)
             firestore.collection("products")
                 .document(product.firebaseId)
                 .set(productMap)
@@ -104,10 +86,6 @@ class FirebaseManager(private val database: AppDatabase) {
         }
     }
 
-    /**
-     * 🔥 DESCARGAR PRODUCTOS DE FIREBASE - VERSIÓN QUE PRESERVA IDs
-     * NO borra nada, solo actualiza/inserta manteniendo los IDs locales existentes
-     */
     suspend fun syncProductsFromFirebase() = withContext(Dispatchers.IO) {
         val productDao = database.productDao()
 
@@ -121,13 +99,9 @@ class FirebaseManager(private val database: AppDatabase) {
             for (doc in snapshot.documents) {
                 try {
                     val firebaseId = doc.id
-
-                    // 1️⃣ BUSCAR SI YA EXISTE LOCALMENTE (por firebaseId)
                     val existingProduct = productDao.getProductByFirebaseId(firebaseId)
 
-                    // 2️⃣ CREAR PRODUCTO CON EL ID CORRECTO
                     val product = Product(
-                        // 🔥 CRÍTICO: Si existe, usar su ID local. Si no, usar el ID de Firebase
                         id = existingProduct?.id ?: doc.getLong("id") ?: 0L,
                         firebaseId = firebaseId,
                         name = doc.getString("name") ?: "",
@@ -141,17 +115,12 @@ class FirebaseManager(private val database: AppDatabase) {
                         category = doc.getString("category") ?: "General"
                     )
 
-                    // 3️⃣ INSERTAR/ACTUALIZAR
                     if (existingProduct != null) {
-                        // Ya existe: actualizar (mantiene el mismo ID local)
                         productDao.update(product)
                         updatedCount++
-                        Log.d(TAG, "   ✅ Actualizado: ${product.name} (ID local preservado: ${product.id})")
                     } else {
-                        // No existe: insertar nuevo
                         productDao.insert(product)
                         insertedCount++
-                        Log.d(TAG, "   ➕ Insertado: ${product.name} (ID: ${product.id})")
                     }
 
                 } catch (e: Exception) {
@@ -159,12 +128,10 @@ class FirebaseManager(private val database: AppDatabase) {
                 }
             }
 
-            Log.d(TAG, "✅ Sincronización completada:")
-            Log.d(TAG, "   - Actualizados: $updatedCount")
-            Log.d(TAG, "   - Insertados: $insertedCount")
+            Log.d(TAG, "✅ Productos sincronizados: $updatedCount actualizados, $insertedCount insertados")
 
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Error sincronizando desde Firebase: ${e.message}", e)
+            Log.e(TAG, "❌ Error sincronizando productos: ${e.message}", e)
             throw e
         }
     }
@@ -179,7 +146,7 @@ class FirebaseManager(private val database: AppDatabase) {
             Log.d(TAG, "✅ Orden guardada LOCAL: #$id")
 
             if (isOnline) {
-                syncOrderToFirebase(order.copy(id = id))
+                syncOrderToFirebase(order.copy(id = id), emptyList())
             } else {
                 addToSyncQueue(SyncOperation.SAVE_ORDER, order.copy(id = id))
             }
@@ -190,10 +157,27 @@ class FirebaseManager(private val database: AppDatabase) {
         }
     }
 
-    private suspend fun syncOrderToFirebase(order: Order) {
+    /**
+     * ✅ AHORA PÚBLICO y recibe los items para guardarlos en Firebase también.
+     * Así al reinstalar la app se recuperan las comandas completas con su detalle.
+     * Usa el firebaseId (UUID) como document ID → nunca hay colisiones.
+     */
+    suspend fun syncOrderToFirebase(order: Order, items: List<OrderItem>) {
         try {
+            val itemsList = items.map { item ->
+                mapOf(
+                    "id" to item.id,
+                    "productId" to item.productId,
+                    "comboId" to item.comboId,
+                    "quantity" to item.quantity,
+                    "itemName" to item.itemName,
+                    "unitPrice" to item.unitPrice
+                )
+            }
+
             val orderMap = mapOf(
                 "id" to order.id,
+                "firebaseId" to order.firebaseId,
                 "date" to order.date,
                 "totalProfit" to order.totalProfit,
                 "totalAmount" to order.totalAmount,
@@ -206,17 +190,68 @@ class FirebaseManager(private val database: AppDatabase) {
                 "longitude" to order.longitude,
                 "deliveryZone" to order.deliveryZone,
                 "isCompleted" to order.isCompleted,
+                "source" to order.source,
+                "items" to itemsList,   // ✅ Items incluidos para recuperación completa
                 "lastModified" to System.currentTimeMillis()
             )
+
+            // ✅ USA firebaseId (UUID) como document ID → nunca hay colisiones entre comandas
             firestore.collection("orders")
-                .document(order.id.toString())
+                .document(order.firebaseId)
                 .set(orderMap)
                 .await()
+
+            Log.d(TAG, "☁️ Comanda #${order.id} subida a Firebase (doc: ${order.firebaseId.substring(0, 8)}...)")
         } catch (e: Exception) {
+            Log.e(TAG, "❌ Error sincronizando comanda con Firebase: ${e.message}", e)
             addToSyncQueue(SyncOperation.SAVE_ORDER, order)
         }
     }
 
+    /**
+     * Actualiza SOLO el status de una comanda, tanto en Room como en Firebase.
+     * Llamar esto en lugar de (o además de) orderDao.updateOrderStatus()
+     * para garantizar que el cambio llega a Firebase inmediatamente.
+     */
+    suspend fun updateOrderStatus(orderId: Long, newStatus: String) = withContext(Dispatchers.IO) {
+        try {
+            val orderDao = database.orderDao()
+
+            // 1. Actualizar en Room
+            orderDao.updateOrderStatus(orderId, newStatus)
+
+            // 2. Subir a Firebase de inmediato
+            val updatedOrder = orderDao.getOrderById(orderId) ?: return@withContext
+
+            if (updatedOrder.firebaseId.isNotEmpty()) {
+                try {
+                    firestore.collection("orders")
+                        .document(updatedOrder.firebaseId)
+                        .update(
+                            mapOf(
+                                "status"       to newStatus,
+                                "isCompleted"  to (newStatus == "ENTREGADO"),
+                                "lastModified" to System.currentTimeMillis()
+                            )
+                        ).await()
+                    Log.d(TAG, "☁️ Status actualizado en Firebase: #$orderId → $newStatus")
+                } catch (e: Exception) {
+                    // Si falla Firebase, encolar para reintentar
+                    Log.w(TAG, "⚠️ No se pudo subir status a Firebase, encolando: ${e.message}")
+                    addToSyncQueue(SyncOperation.SAVE_ORDER, updatedOrder)
+                }
+            } else {
+                Log.w(TAG, "⚠️ Comanda #$orderId no tiene firebaseId, no se sincronizó el status")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error actualizando status de orden #$orderId: ${e.message}", e)
+        }
+    }
+
+    /**
+     * ✅ Descarga todas las comandas desde Firebase al reinstalar o cambiar de dispositivo.
+     * Restaura también los items de cada comanda.
+     */
     suspend fun syncOrdersFromFirebase() = withContext(Dispatchers.IO) {
         val orderDao = database.orderDao()
 
@@ -229,12 +264,71 @@ class FirebaseManager(private val database: AppDatabase) {
 
             for (doc in snapshot.documents) {
                 try {
-                    val firebaseId = doc.id
+                    // ── Ignorar documentos marcados como borrados ────────────
+                    if (doc.contains("deletedAt") && doc.get("deletedAt") != null) {
+                        val toDelete = orderDao.getOrderByFirebaseId(doc.id)
+                        if (toDelete != null) {
+                            orderDao.deleteOrder(toDelete)
+                            Log.d(TAG, "🗑️ Orden ${doc.id} borrada localmente (deletedAt en Firebase)")
+                        }
+                        continue
+                    }
 
-                    // Buscar si ya existe localmente
+                    val firebaseId = doc.id
                     val existingOrder = orderDao.getOrderByFirebaseId(firebaseId)
 
-                    // Crear orden desde Firebase
+                    val firebaseStatus  = doc.getString("status") ?: "PENDIENTE"
+                    val firebaseLastMod = doc.getLong("lastModified") ?: 0L
+
+                    // ── Prioridad de status ──────────────────────────────────────────
+                    // Si la orden ya existe localmente, ganamos el status más avanzado
+                    // comparando lastModified. Si el local es más nuevo → lo preservamos
+                    // y además re-subimos a Firebase para que quede sincronizado.
+                    val resolvedStatus: String
+                    val resolvedIsCompleted: Boolean
+
+                    if (existingOrder != null) {
+                        val statusRank = mapOf(
+                            "PENDIENTE" to 0,
+                            "EN CAMINO" to 1,
+                            "ENTREGADO" to 2,
+                            "CANCELADO" to 2
+                        )
+                        val localRank    = statusRank[existingOrder.status] ?: 0
+                        val firebaseRank = statusRank[firebaseStatus] ?: 0
+
+                        if (localRank >= firebaseRank) {
+                            // El local es más avanzado (o igual) → preservarlo
+                            resolvedStatus      = existingOrder.status
+                            resolvedIsCompleted = existingOrder.isCompleted
+                            // Re-subir a Firebase para que quede actualizado allá también
+                            if (localRank > firebaseRank) {
+                                try {
+                                    firestore.collection("orders")
+                                        .document(firebaseId)
+                                        .update(
+                                            mapOf(
+                                                "status"      to existingOrder.status,
+                                                "isCompleted" to existingOrder.isCompleted,
+                                                "lastModified" to System.currentTimeMillis()
+                                            )
+                                        ).await()
+                                    Log.d(TAG, "↑ Status local más avanzado, re-subido: ${existingOrder.status} (comanda ${existingOrder.id})")
+                                } catch (e: Exception) {
+                                    Log.w(TAG, "No se pudo re-subir status a Firebase: ${e.message}")
+                                }
+                            }
+                        } else {
+                            // Firebase tiene un status más avanzado → usar el de Firebase
+                            resolvedStatus      = firebaseStatus
+                            resolvedIsCompleted = doc.getBoolean("isCompleted") ?: false
+                        }
+                    } else {
+                        // Orden nueva (no existe local) → usar lo que viene de Firebase
+                        resolvedStatus      = firebaseStatus
+                        resolvedIsCompleted = doc.getBoolean("isCompleted") ?: false
+                    }
+
                     val order = Order(
                         id = existingOrder?.id ?: 0L,
                         firebaseId = firebaseId,
@@ -242,25 +336,43 @@ class FirebaseManager(private val database: AppDatabase) {
                         totalProfit = doc.getDouble("totalProfit") ?: 0.0,
                         totalAmount = doc.getDouble("totalAmount") ?: 0.0,
                         deliveryCost = doc.getDouble("deliveryCost") ?: 0.0,
-                        status = doc.getString("status") ?: "PENDIENTE",
+                        status = resolvedStatus,           // ← status resuelto sin pisar
                         customerName = doc.getString("customerName") ?: "",
                         customerAddress = doc.getString("customerAddress") ?: "",
                         customerPhone = doc.getString("customerPhone") ?: "",
                         latitude = doc.getDouble("latitude") ?: 0.0,
                         longitude = doc.getDouble("longitude") ?: 0.0,
                         deliveryZone = doc.getString("deliveryZone") ?: "",
-                        isCompleted = doc.getBoolean("isCompleted") ?: false,
-                        source = doc.getString("source") ?: "app" // 🔥 IMPORTANTE
+                        isCompleted = resolvedIsCompleted, // ← ídem
+                        source = doc.getString("source") ?: "app"
                     )
 
+                    val savedOrderId: Long
                     if (existingOrder != null) {
                         orderDao.updateOrder(order)
+                        savedOrderId = existingOrder.id
                         updatedCount++
-                        Log.d(TAG, "   ✅ Orden actualizada: #${order.id}")
                     } else {
-                        orderDao.insertOrder(order)
+                        savedOrderId = orderDao.insertOrder(order)
                         insertedCount++
-                        Log.d(TAG, "   ➕ Orden insertada: #${firebaseId.substring(0, 6)}")
+
+                        // ✅ Restaurar items de la comanda
+                        val itemsList = doc.get("items") as? List<Map<String, Any>> ?: emptyList()
+                        for (itemMap in itemsList) {
+                            try {
+                                val orderItem = OrderItem(
+                                    orderId = savedOrderId,
+                                    productId = (itemMap["productId"] as? Long),
+                                    comboId = (itemMap["comboId"] as? Long),
+                                    quantity = (itemMap["quantity"] as? Long)?.toInt() ?: 1,
+                                    itemName = itemMap["itemName"] as? String ?: "",
+                                    unitPrice = itemMap["unitPrice"] as? Double ?: 0.0
+                                )
+                                orderDao.insertOrderItem(orderItem)
+                            } catch (e: Exception) {
+                                Log.e(TAG, "   ❌ Error restaurando item de comanda: ${e.message}")
+                            }
+                        }
                     }
 
                 } catch (e: Exception) {
@@ -268,12 +380,10 @@ class FirebaseManager(private val database: AppDatabase) {
                 }
             }
 
-            Log.d(TAG, "✅ Órdenes sincronizadas:")
-            Log.d(TAG, "   - Actualizadas: $updatedCount")
-            Log.d(TAG, "   - Insertadas: $insertedCount")
+            Log.d(TAG, "✅ Comandas sincronizadas: $updatedCount actualizadas, $insertedCount insertadas")
 
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Error sincronizando órdenes: ${e.message}", e)
+            Log.e(TAG, "❌ Error sincronizando comandas: ${e.message}", e)
         }
     }
 
@@ -339,8 +449,162 @@ class FirebaseManager(private val database: AppDatabase) {
                 .document(combo.id.toString())
                 .set(comboMap)
                 .await()
-        } catch(e: Exception) {
+        } catch (e: Exception) {
             Log.e(TAG, "Error sync combo: ${e.message}")
+        }
+    }
+
+    suspend fun syncCombosFromFirebase() = withContext(Dispatchers.IO) {
+        val comboDao = database.comboDao()
+        val productDao = database.productDao()
+
+        try {
+            val snapshot = firestore.collection("combos").get().await()
+            Log.d(TAG, "⬇️ Sincronizando ${snapshot.size()} combos desde Firebase...")
+
+            for (doc in snapshot.documents) {
+                try {
+                    // ── Ignorar documentos marcados como borrados ────────────
+                    if (doc.contains("deletedAt") && doc.get("deletedAt") != null) {
+                        val comboIdToDelete = doc.getLong("id")
+                        if (comboIdToDelete != null) {
+                            comboDao.deleteComboProducts(comboIdToDelete)
+                            Log.d(TAG, "🗑️ Combo ${comboIdToDelete} borrado localmente (deletedAt en Firebase)")
+                        }
+                        continue
+                    }
+
+                    val comboId = doc.getLong("id") ?: continue
+
+                    val combo = Combo(
+                        id = comboId,
+                        name = doc.getString("name") ?: "",
+                        salePrice = doc.getDouble("salePrice") ?: 0.0,
+                        imageUri = doc.getString("imageUri") ?: ""
+                    )
+
+                    comboDao.insertCombo(combo)
+                    comboDao.deleteComboProducts(comboId)
+
+                    val items = doc.get("items_included") as? List<Map<String, Any>> ?: continue
+                    for (item in items) {
+                        val productId = (item["productId"] as? Long) ?: continue
+                        val quantity = (item["quantity"] as? Long)?.toInt() ?: continue
+
+                        val product = productDao.getProductById(productId)
+                        if (product != null) {
+                            val comboProduct = ComboProduct(
+                                comboId = comboId,
+                                productId = productId,
+                                quantity = quantity
+                            )
+                            comboDao.insertComboProduct(comboProduct)
+                        }
+                    }
+
+                    Log.d(TAG, "✅ Combo sincronizado: ${combo.name}")
+
+                } catch (e: Exception) {
+                    Log.e(TAG, "❌ Error procesando combo ${doc.id}: ${e.message}")
+                }
+            }
+
+            Log.d(TAG, "✅ Sincronización de combos completada")
+
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error sincronizando combos: ${e.message}", e)
+            throw e
+        }
+    }
+
+    suspend fun uploadComboWithImage(context: android.content.Context, combo: Combo, components: List<ComboProduct>) {
+        try {
+            var finalImageUri = combo.imageUri
+
+            if (ImageUploader.isLocalUri(combo.imageUri)) {
+                val localUri = android.net.Uri.parse(combo.imageUri)
+                val publicUrl = ImageUploader.uploadProductImage(context, localUri)
+                if (!publicUrl.isNullOrEmpty()) {
+                    finalImageUri = publicUrl
+                }
+            }
+
+            val comboToUpload = combo.copy(imageUri = finalImageUri)
+            uploadComboToCloud(comboToUpload, components)
+
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error subiendo combo con imagen: ${e.message}", e)
+        }
+    }
+
+    // ========================================
+    // DELETE ORDEN
+    // ========================================
+
+    /**
+     * Borra una orden de Room Y la marca como borrada en Firestore (soft delete).
+     * Así la próxima sync no la vuelve a insertar.
+     */
+    suspend fun deleteOrder(order: Order) = withContext(Dispatchers.IO) {
+        try {
+            // 1. Borrar localmente
+            database.orderDao().deleteOrder(order)
+            Log.d(TAG, "🗑️ Orden #${order.id} borrada localmente")
+
+            // 2. Marcar como borrada en Firebase (soft delete)
+            if (order.firebaseId.isNotEmpty()) {
+                try {
+                    firestore.collection("orders")
+                        .document(order.firebaseId)
+                        .update(
+                            mapOf(
+                                "deletedAt"    to System.currentTimeMillis(),
+                                "lastModified" to System.currentTimeMillis()
+                            )
+                        ).await()
+                    Log.d(TAG, "☁️ Orden #${order.id} marcada como borrada en Firebase")
+                } catch (e: Exception) {
+                    // Si el documento no existe en Firebase simplemente lo ignoramos
+                    Log.w(TAG, "⚠️ No se pudo marcar orden como borrada en Firebase: ${e.message}")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error borrando orden #${order.id}: ${e.message}", e)
+            throw e
+        }
+    }
+
+    // ========================================
+    // DELETE COMBO
+    // ========================================
+
+    /**
+     * Borra un combo de Room Y lo marca como borrado en Firestore (soft delete).
+     * Así la próxima sync no lo vuelve a insertar.
+     */
+    suspend fun deleteCombo(combo: Combo) = withContext(Dispatchers.IO) {
+        try {
+            // 1. Borrar localmente (cascade borra los ComboProducts también)
+            database.comboDao().deleteCombo(combo)
+            Log.d(TAG, "🗑️ Combo '${combo.name}' borrado localmente")
+
+            // 2. Marcar como borrado en Firebase usando el id como document ID
+            try {
+                firestore.collection("combos")
+                    .document(combo.id.toString())
+                    .update(
+                        mapOf(
+                            "deletedAt"    to System.currentTimeMillis(),
+                            "lastModified" to System.currentTimeMillis()
+                        )
+                    ).await()
+                Log.d(TAG, "☁️ Combo '${combo.name}' marcado como borrado en Firebase")
+            } catch (e: Exception) {
+                Log.w(TAG, "⚠️ No se pudo marcar combo como borrado en Firebase: ${e.message}")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Error borrando combo '${combo.name}': ${e.message}", e)
+            throw e
         }
     }
 
@@ -363,9 +627,11 @@ class FirebaseManager(private val database: AppDatabase) {
         for (item in queueCopy) {
             try {
                 when (item.operation) {
-                    SyncOperation.SAVE_PRODUCT -> uploadProductToFirebase(item.data as Product)
-                    SyncOperation.SAVE_ORDER -> syncOrderToFirebase(item.data as Order)
-                    SyncOperation.SAVE_COMBO -> syncComboToFirebase(item.data as Combo)
+                    SyncOperation.SAVE_PRODUCT  -> uploadProductToFirebase(item.data as Product)
+                    SyncOperation.SAVE_ORDER    -> syncOrderToFirebase(item.data as Order, emptyList())
+                    SyncOperation.SAVE_COMBO    -> syncComboToFirebase(item.data as Combo)
+                    SyncOperation.DELETE_ORDER  -> deleteOrder(item.data as Order)
+                    SyncOperation.DELETE_COMBO  -> deleteCombo(item.data as Combo)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "❌ Error procesando cola: ${e.message}")
@@ -375,95 +641,12 @@ class FirebaseManager(private val database: AppDatabase) {
         Log.d(TAG, "✅ Cola procesada")
     }
 
-    suspend fun uploadComboWithImage(context: android.content.Context, combo: Combo, components: List<ComboProduct>) {
-        try {
-            var finalImageUri = combo.imageUri
-
-            // 1. Subir imagen si es local
-            if (ImageUploader.isLocalUri(combo.imageUri)) {
-                val localUri = android.net.Uri.parse(combo.imageUri)
-                val publicUrl = ImageUploader.uploadProductImage(context, localUri)
-                if (!publicUrl.isNullOrEmpty()) {
-                    finalImageUri = publicUrl
-                }
-            }
-
-            // 2. Subir combo a Firestore
-            val comboToUpload = combo.copy(imageUri = finalImageUri)
-            uploadComboToCloud(comboToUpload, components)
-
-        } catch (e: Exception) {
-            Log.e(TAG, "❌ Error subiendo combo con imagen: ${e.message}", e)
-        }
-    }
-
-    /**
-     * 🔥 DESCARGAR COMBOS DESDE FIREBASE
-     * Igual que syncProductsFromFirebase pero para combos
-     */
-    suspend fun syncCombosFromFirebase() = withContext(Dispatchers.IO) {
-        val comboDao = database.comboDao()
-        val productDao = database.productDao()
-
-        try {
-            val snapshot = firestore.collection("combos").get().await()
-            Log.d(TAG, "⬇️ Sincronizando ${snapshot.size()} combos desde Firebase...")
-
-            for (doc in snapshot.documents) {
-                try {
-                    val comboId = doc.getLong("id") ?: continue
-
-                    // 1. Crear combo
-                    val combo = Combo(
-                        id = comboId,
-                        name = doc.getString("name") ?: "",
-                        salePrice = doc.getDouble("salePrice") ?: 0.0,
-                        imageUri = doc.getString("imageUri") ?: ""
-                    )
-
-                    // 2. Insertar o actualizar combo local
-                    comboDao.insertCombo(combo)
-
-                    // 3. Eliminar productos viejos del combo
-                    comboDao.deleteComboProducts(comboId)
-
-                    // 4. Insertar productos del combo
-                    val items = doc.get("items_included") as? List<Map<String, Any>> ?: continue
-                    for (item in items) {
-                        val productId = (item["productId"] as? Long) ?: continue
-                        val quantity = (item["quantity"] as? Long)?.toInt() ?: continue
-
-                        // Verificar que el producto exista localmente
-                        val product = productDao.getProductById(productId)
-                        if (product != null) {
-                            val comboProduct = ComboProduct(
-                                comboId = comboId,
-                                productId = productId,
-                                quantity = quantity
-                            )
-                            comboDao.insertComboProduct(comboProduct)
-                        }
-                    }
-
-                    Log.d(TAG, "✅ Combo sincronizado: ${combo.name}")
-
-                } catch (e: Exception) {
-                    Log.e(TAG, "❌ Error procesando combo ${doc.id}: ${e.message}")
-                }
-            }
-
-            Log.d(TAG, "✅ Sincronización de combos completada")
-
-        } catch (e: Exception) {
-            Log.e(TAG, "❌ Error sincronizando combos desde Firebase: ${e.message}", e)
-            throw e
-        }
-    }
-
     enum class SyncOperation {
         SAVE_PRODUCT,
         SAVE_ORDER,
-        SAVE_COMBO
+        SAVE_COMBO,
+        DELETE_ORDER,
+        DELETE_COMBO
     }
 
     data class SyncQueueItem(

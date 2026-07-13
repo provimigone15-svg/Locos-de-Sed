@@ -1,25 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    activity_map.xml  ·  Locos de Sed
+    USA @color/ — cambia automáticamente entre día y noche
+-->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Mapa -->
+    <!-- Mapa — ocupa toda la pantalla -->
     <fragment
         android:id="@+id/map"
         android:name="com.google.android.gms.maps.SupportMapFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Panel de información -->
+    <!-- ProgressBar centrado mientras se calcula la ruta -->
+    <ProgressBar
+        android:id="@+id/progressBarRoute"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="center"
+        android:visibility="gone"
+        android:indeterminateTint="@color/primary" />
+
+    <!-- Panel inferior de información -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
+        android:layout_margin="12dp"
         android:layout_gravity="bottom"
+        app:cardBackgroundColor="@color/card_background"
         app:cardElevation="8dp"
-        app:cardCornerRadius="12dp">
+        app:cardCornerRadius="16dp"
+        app:strokeColor="@color/outline_variant"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -32,80 +48,127 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Dirección de entrega"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                app:boxStrokeColor="@color/outline"
+                app:boxBackgroundColor="@color/card_background"
+                app:hintTextColor="@color/primary"
+                app:startIconDrawable="@android:drawable/ic_menu_mylocation"
+                app:startIconTint="@color/primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editAddress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPostalAddress"
-                    android:maxLines="2" />
+                    android:maxLines="2"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary" />
+
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Botón buscar -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonSearch"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Buscar dirección"
+                android:textColor="@color/primary"
+                app:strokeColor="@color/outline"
                 app:icon="@android:drawable/ic_menu_search"
-                style="@style/Widget.Material3.Button.OutlinedButton" />
+                app:iconTint="@color/primary"
+                app:cornerRadius="10dp" />
 
-            <!-- Información calculada -->
+            <!-- Divider -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="?android:attr/listDivider" />
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="14dp"
+                android:background="@color/outline_variant" />
 
+            <!-- Distancia real por calles -->
             <TextView
                 android:id="@+id/textDistance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Distancia: --"
-                android:textSize="16sp"
+                android:text="🛣️ Distancia: --"
+                android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="@color/text_primary" />
 
+            <!-- Tiempo estimado -->
+            <TextView
+                android:id="@+id/textDuration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="⏱️ Tiempo estimado: --"
+                android:textSize="14sp"
+                android:textColor="@color/text_secondary" />
+
+            <!-- Zona -->
             <TextView
                 android:id="@+id/textZone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Zona: --"
+                android:text="📍 Zona: --"
                 android:textSize="14sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textColor="@color/text_secondary" />
 
+            <!-- Precio (destacado) -->
             <TextView
                 android:id="@+id/textPrice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Precio: $--"
-                android:textSize="18sp"
+                android:layout_marginTop="6dp"
+                android:text="💲 Precio: $--"
+                android:textSize="20sp"
                 android:textStyle="bold"
-                android:textColor="@color/teal_700" />
+                android:textColor="@color/primary" />
+
+            <!-- Selector de rutas -->
+            <LinearLayout
+                android:id="@+id/containerRutas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="14dp"
+                android:background="@color/outline_variant" />
 
             <!-- Botón confirmar -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonConfirm"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="14dp"
                 android:text="Confirmar ubicación"
+                android:textColor="@color/on_primary"
+                android:textStyle="bold"
                 android:enabled="false"
-                app:icon="@android:drawable/ic_menu_mylocation" />
+                app:backgroundTint="@color/primary"
+                app:icon="@android:drawable/ic_menu_mylocation"
+                app:iconTint="@color/on_primary"
+                app:cornerRadius="14dp" />
 
-            <!-- Instrucciones -->
+            <!-- Instrucción -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="💡 Toca el mapa para seleccionar la ubicación de entrega"
+                android:text="💡 Tocá el mapa para seleccionar el punto de entrega"
                 android:textSize="12sp"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textColor="@color/text_secondary"
                 android:gravity="center" />
 
         </LinearLayout>

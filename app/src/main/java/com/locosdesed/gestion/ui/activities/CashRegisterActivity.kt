@@ -37,6 +37,7 @@ class CashRegisterActivity : AppCompatActivity() {
     private lateinit var textViewTotalCard: TextView
     private lateinit var textViewTotalTransfer: TextView
     private lateinit var textViewTotalExpenses: TextView
+    private lateinit var iconCashState: TextView
 
     private lateinit var layoutRegisterDetails: View
     private lateinit var layoutActions: View
@@ -74,6 +75,7 @@ class CashRegisterActivity : AppCompatActivity() {
         textViewTotalTransfer = findViewById(R.id.textViewTotalTransfer)
         textViewTotalExpenses = findViewById(R.id.textViewTotalExpenses)
 
+        iconCashState = findViewById(R.id.iconCashState)
         layoutRegisterDetails = findViewById(R.id.layoutRegisterDetails)
         layoutActions = findViewById(R.id.layoutActions)
         buttonOpenRegister = findViewById(R.id.buttonOpenRegister)
@@ -158,7 +160,7 @@ class CashRegisterActivity : AppCompatActivity() {
         if (currentRegister != null && !currentRegister!!.isClosed) {
             // Caja abierta
             textViewRegisterStatus.text = "CAJA ABIERTA"
-            textViewRegisterStatus.setTextColor(getColor(R.color.profit_positive))
+            iconCashState.text = "✅"
 
             val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
             textViewRegisterDate.text = "Abierta: ${dateFormat.format(Date(currentRegister!!.date))}"
@@ -170,7 +172,7 @@ class CashRegisterActivity : AppCompatActivity() {
         } else {
             // Caja cerrada
             textViewRegisterStatus.text = "CAJA CERRADA"
-            textViewRegisterStatus.setTextColor(getColor(R.color.profit_negative))
+            iconCashState.text = "⚠️"
             textViewRegisterDate.text = "Sin caja abierta"
 
             layoutRegisterDetails.visibility = View.GONE

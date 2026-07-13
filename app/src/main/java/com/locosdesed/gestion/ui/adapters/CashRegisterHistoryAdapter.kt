@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -34,6 +35,7 @@ class CashRegisterHistoryAdapter(
         private val closingTextView: TextView = itemView.findViewById(R.id.textViewClosingBalance)
         private val totalsTextView: TextView = itemView.findViewById(R.id.textViewTotals)
         private val deleteButton: MaterialButton = itemView.findViewById(R.id.buttonDeleteRegister)
+        private val statusIndicator: View = itemView.findViewById(R.id.registerStatusIndicator)
 
         fun bind(register: CashRegister) {
             val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
@@ -43,6 +45,14 @@ class CashRegisterHistoryAdapter(
             statusTextView.setBackgroundResource(
                 if (register.isClosed) R.drawable.status_badge
                 else R.drawable.status_badge_pending
+            )
+
+            // Indicador lateral de color
+            statusIndicator.setBackgroundColor(
+                ContextCompat.getColor(
+                    itemView.context,
+                    if (register.isClosed) R.color.profit_positive else R.color.status_pending
+                )
             )
 
             openingTextView.text = "Apertura: $${String.format("%.2f", register.openingBalance)}"

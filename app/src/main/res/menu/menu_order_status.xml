@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/statusPending"
+        android:title="⏰ Pendiente"
+        android:orderInCategory="1" />
+
+    <item
+        android:id="@+id/statusInTransit"
+        android:title="🚚 En camino"
+        android:orderInCategory="2" />
+
+    <item
+        android:id="@+id/statusDelivered"
+        android:title="✅ Entregado"
+        android:orderInCategory="3" />
+
+    <item
+        android:id="@+id/statusCancelled"
+        android:title="❌ Cancelado"
+        android:orderInCategory="4" />
+
+</menu>

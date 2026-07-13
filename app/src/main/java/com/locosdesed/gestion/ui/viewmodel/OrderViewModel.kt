@@ -8,17 +8,21 @@ import com.locodesed.gestion.data.database.AppDatabase
 import com.locodesed.gestion.data.model.Order
 import com.locodesed.gestion.data.model.OrderItem
 import com.locodesed.gestion.data.repository.OrderRepository
+import com.locodesed.gestion.utils.FirebaseManager
 import kotlinx.coroutines.launch
 
 class OrderViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: OrderRepository
+    private val firebaseManager: FirebaseManager
     val allOrders: LiveData<List<Order>>
 
     init {
-        val orderDao = AppDatabase.getDatabase(application).orderDao()
-        repository = OrderRepository(orderDao)
-        allOrders = repository.allOrders
+        val db       = AppDatabase.getDatabase(application)
+        val orderDao = db.orderDao()
+        repository      = OrderRepository(orderDao)
+        firebaseManager = FirebaseManager(db)
+        allOrders       = repository.allOrders
     }
 
     fun insert(order: Order, onComplete: (Long) -> Unit) = viewModelScope.launch {
@@ -31,7 +35,8 @@ class OrderViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun delete(order: Order) = viewModelScope.launch {
-        repository.delete(order)
+        // Borra en Room Y marca como borrada en Firebase para que la sync no la restaure
+        firebaseManager.deleteOrder(order)
     }
 
     suspend fun getOrderById(id: Long): Order? {
@@ -46,7 +51,6 @@ class OrderViewModel(application: Application) : AndroidViewModel(application) {
         return repository.getOrderItems(orderId)
     }
 
-    // NUEVOS MÉTODOS
     fun getOrdersByStatus(status: String): LiveData<List<Order>> {
         return repository.getOrdersByStatus(status)
     }
@@ -55,8 +59,12 @@ class OrderViewModel(application: Application) : AndroidViewModel(application) {
         return repository.getOrdersByDateRange(startDate, endDate)
     }
 
+    /**
+     * Actualiza el status en Room Y en Firebase inmediatamente.
+     * Así el cambio no se pierde en la próxima sincronización.
+     */
     fun updateOrderStatus(orderId: Long, status: String) = viewModelScope.launch {
-        repository.updateOrderStatus(orderId, status)
+        firebaseManager.updateOrderStatus(orderId, status)
     }
 
     suspend fun getTotalSalesByDateRange(startDate: Long, endDate: Long): Double {

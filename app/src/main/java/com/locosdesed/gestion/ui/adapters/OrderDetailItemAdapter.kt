@@ -34,7 +34,7 @@ class OrderDetailItemAdapter :
             val totalPrice = item.unitPrice * item.quantity
             priceTextView.text = "$${String.format("%.2f", totalPrice)}"
 
-            quantityTextView.text = "Cantidad: ${item.quantity} x $${String.format("%.2f", item.unitPrice)}"
+            quantityTextView.text = "x ${item.quantity}"
         }
     }
 

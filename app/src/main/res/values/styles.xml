@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Estilo base para todos los Filter Chips (unselected por defecto) -->
+    <style name="Widget.LocosDeSed.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="chipIconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="chipStrokeColor">?attr/colorOutline</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.LocosDeSed.Chip</item>
+    </style>
+
+    <!-- Estilo para Filter Chips cuando están seleccionados/checked -->
+    <style name="Widget.LocosDeSed.Chip.Filter.Checked" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">?attr/colorPrimaryContainer</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+        <item name="chipIconTint">?attr/colorOnPrimaryContainer</item>
+        <item name="chipStrokeWidth">0dp</item>
+    </style>
+
+    <!-- Variante para chip "Stock Bajo" (selected) -->
+    <style name="Widget.LocosDeSed.Chip.Filter.LowStock.Checked" parent="Widget.LocosDeSed.Chip.Filter.Checked">
+        <item name="chipBackgroundColor">?attr/colorTertiaryContainer</item>
+        <item name="android:textColor">?attr/colorOnTertiaryContainer</item>
+        <item name="chipIconTint">?attr/colorOnTertiaryContainer</item>
+    </style>
+
+    <!-- Variante para chip "Stock Crítico" (selected) -->
+    <style name="Widget.LocosDeSed.Chip.Filter.CriticalStock.Checked" parent="Widget.LocosDeSed.Chip.Filter.Checked">
+        <item name="chipBackgroundColor">?attr/colorErrorContainer</item>
+        <item name="android:textColor">?attr/colorOnErrorContainer</item>
+        <item name="chipIconTint">?attr/colorOnErrorContainer</item>
+    </style>
+
+    <!-- Forma personalizada para chips -->
+    <style name="ShapeAppearance.LocosDeSed.Chip" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <!-- ✅ ESTOS ESTILOS DEBEN ESTAR FUERA, NO ANIDADOS -->
+    <style name="RoundedImage10" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
+    </style>
+
+    <style name="CircleImage" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="RoundedImage12" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+</resources>

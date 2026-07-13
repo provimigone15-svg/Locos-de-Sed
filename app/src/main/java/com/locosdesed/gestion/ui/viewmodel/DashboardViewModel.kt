@@ -49,7 +49,6 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 // Ventas de HOY
                 val todaySales = orderDao.getTotalSalesByDateRange(startOfToday, now) ?: 0.0
                 val todayProfit = orderDao.getTotalProfitByDateRange(startOfToday, now) ?: 0.0
-                val todayOrders = orderDao.getOrdersByDateRange(startOfToday, now).value?.size ?: 0
 
                 // Ventas de AYER
                 val yesterdaySales = orderDao.getTotalSalesByDateRange(startOfYesterday, startOfToday) ?: 0.0
@@ -63,12 +62,13 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val monthProfit = orderDao.getTotalProfitByDateRange(startOfMonth, now) ?: 0.0
 
                 // Pedidos pendientes y en camino
-                val pendingOrders = orderDao.getOrdersByStatus("PENDIENTE").value?.size ?: 0
-                val inTransitOrders = orderDao.getOrdersByStatus("EN_CAMINO").value?.size ?: 0
+                val todayOrders = orderDao.getOrdersCountByDateRange(startOfToday, now)
+                val pendingOrders = orderDao.getOrdersCountByStatus("PENDIENTE")
+                val inTransitOrders = orderDao.getOrdersCountByStatus("EN CAMINO")
 
                 // Stock bajo y crítico
-                val lowStockCount = productDao.getLowStockProducts().value?.size ?: 0
-                val criticalStockCount = productDao.getCriticalStockProducts().value?.size ?: 0
+                val lowStockCount = productDao.getLowStockCount()
+                val criticalStockCount = productDao.getCriticalStockCount()
 
                 // Caja actual
                 val currentRegister = cashRegisterDao.getCurrentOpenRegister()

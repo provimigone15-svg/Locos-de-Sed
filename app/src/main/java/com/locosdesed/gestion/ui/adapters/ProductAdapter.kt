@@ -19,6 +19,7 @@ import com.locodesed.gestion.data.model.Product
 import com.locodesed.gestion.utils.AnimationUtils.animateBounce
 import com.locodesed.gestion.utils.AnimationUtils.animatePress
 import com.locodesed.gestion.utils.ViewType
+import android.graphics.Color
 import java.io.File
 
 class ProductAdapter(
@@ -103,9 +104,21 @@ class ProductAdapter(
             loadImage(imageView, product.imageUri, product.name)
 
             when {
-                product.isCriticalStock() -> stockTextView.setTextColor(itemView.context.getColor(R.color.profit_negative))
-                product.isLowStock() -> stockTextView.setTextColor(itemView.context.getColor(R.color.warning))
-                else -> stockTextView.setTextColor(itemView.context.getColor(R.color.profit_positive))
+                product.isCriticalStock() -> {
+                    stockTextView.setTextColor(itemView.context.getColor(R.color.profit_negative))
+                    itemView.findViewById<android.view.View>(R.id.stockIndicator)
+                        ?.setBackgroundColor(Color.parseColor("#FF3D3D"))
+                }
+                product.isLowStock() -> {
+                    stockTextView.setTextColor(itemView.context.getColor(R.color.warning))
+                    itemView.findViewById<android.view.View>(R.id.stockIndicator)
+                        ?.setBackgroundColor(Color.parseColor("#FFB300"))
+                }
+                else -> {
+                    stockTextView.setTextColor(itemView.context.getColor(R.color.profit_positive))
+                    itemView.findViewById<android.view.View>(R.id.stockIndicator)
+                        ?.setBackgroundColor(Color.parseColor("#00E676"))
+                }
             }
 
             cardProduct.setOnClickListener {

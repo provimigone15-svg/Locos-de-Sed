@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<transitionSet xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <changeBounds android:duration="400"/>
+    <changeTransform android:duration="400"/>
+    <changeClipBounds android:duration="400"/>
+    <changeImageTransform android:duration="400"/>
+
+    <arcMotion
+        android:minimumHorizontalAngle="50"
+        android:minimumVerticalAngle="50"/>
+
+</transitionSet>

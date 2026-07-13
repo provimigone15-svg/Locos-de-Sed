@@ -52,10 +52,19 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE category = :category ORDER BY name ASC")
     fun getProductsByCategory(category: String): LiveData<List<Product>>
 
+    @Query("SELECT COUNT(*) FROM products WHERE stock <= minStock")
+    suspend fun getLowStockCount(): Int
+
+    @Query("SELECT COUNT(*) FROM products WHERE stock <= criticalStock")
+    suspend fun getCriticalStockCount(): Int
+
     @Query("SELECT * FROM products")
     suspend fun getAllProductsSnapshot(): List<Product>
 
     // Método para limpiar duplicados
     @Query("DELETE FROM products WHERE id NOT IN (SELECT MIN(id) FROM products GROUP BY firebaseId)")
     suspend fun removeDuplicates(): Int
+
+    @Query("SELECT * FROM products ORDER BY name ASC")
+    fun getAllProductsSync(): List<Product>
 }

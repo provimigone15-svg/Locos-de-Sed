@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    fragment_home.xml  ·  Locos de Sed
+    Dashboard rediseñado — usa @color/ para día/noche automático
+-->
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -9,29 +13,35 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:background="@color/background"
+        android:fillViewport="true"
+        android:paddingBottom="100dp"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:orientation="vertical">
 
-            <!-- HEADER CON LOGO Y SALUDO -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- ══════════════════════════════════════
+                 HEADER — saludo + fecha + sync
+                 ══════════════════════════════════════ -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardElevation="4dp"
-                app:cardCornerRadius="16dp"
-                android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="?attr/colorPrimary">
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingTop="24dp"
+                android:paddingBottom="16dp">
 
+                <!-- Saludo + logo -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:padding="20dp"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -46,17 +56,16 @@
                             android:text="¡Buenos días, Gustavo! ☀️"
                             android:textSize="22sp"
                             android:textStyle="bold"
-                            android:textColor="@android:color/white"/>
+                            android:textColor="@color/text_primary" />
 
                         <TextView
                             android:id="@+id/textViewDate"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Lunes, 04 de noviembre"
-                            android:textSize="14sp"
-                            android:textColor="@android:color/white"
-                            android:alpha="0.9"
-                            android:layout_marginTop="4dp"/>
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary"
+                            android:layout_marginTop="2dp" />
 
                     </LinearLayout>
 
@@ -65,41 +74,100 @@
                         android:layout_width="60dp"
                         android:layout_height="60dp"
                         android:src="@mipmap/ic_launcher"
-                        android:contentDescription="Logo Locos de Sed"/>
+                        android:contentDescription="Logo Locos de Sed" />
 
                 </LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+                <!-- Sync status pill -->
+                <LinearLayout
+                    android:id="@+id/layoutSyncStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@color/primary_container"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:layout_marginTop="8dp">
 
-            <!-- VENTAS DE HOY -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="📊 HOY"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp"/>
+                    <TextView
+                        android:id="@+id/iconSyncStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🌐"
+                        android:textSize="12sp" />
 
+                    <TextView
+                        android:id="@+id/textSyncStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="En línea"
+                        android:textSize="12sp"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold"
+                        android:layout_marginStart="4dp" />
+
+                    <TextView
+                        android:id="@+id/textLastSync"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text=" · Hace 5 min"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_secondary" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- ══════════════════════════════════════
+                 CARD PRINCIPAL — Ventas de hoy
+                 ══════════════════════════════════════ -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="12dp"
-                android:layout_marginBottom="16dp">
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="@color/primary"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
-                    <!-- Ventas -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="VENTAS DE HOY"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.1"
+                        android:textColor="@color/on_primary"
+                        android:alpha="0.8" />
+
+                    <TextView
+                        android:id="@+id/textTodaySales"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="$0"
+                        android:textSize="42sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/on_primary"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- Fila: pedidos · ganancia · promedio -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="12dp">
+                        android:orientation="horizontal">
 
+                        <!-- Pedidos -->
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -109,53 +177,23 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="💰 Ventas"
-                                android:textSize="14sp"
-                                android:alpha="0.7"/>
-
-                            <TextView
-                                android:id="@+id/textTodaySales"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="$0"
-                                android:textSize="24sp"
-                                android:textStyle="bold"
-                                android:textColor="?attr/colorPrimary"/>
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="📦 Pedidos"
-                                android:textSize="14sp"
-                                android:alpha="0.7"/>
+                                android:text="Pedidos"
+                                android:textSize="11sp"
+                                android:textColor="@color/on_primary"
+                                android:alpha="0.7" />
 
                             <TextView
                                 android:id="@+id/textTodayOrders"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0"
-                                android:textSize="24sp"
-                                android:textStyle="bold"/>
+                                android:textSize="22sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/on_primary" />
 
                         </LinearLayout>
 
-                    </LinearLayout>
-
-                    <!-- Ganancia y promedio -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="12dp">
-
+                        <!-- Ganancia -->
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -165,21 +203,23 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="💵 Ganancia"
-                                android:textSize="14sp"
-                                android:alpha="0.7"/>
+                                android:text="Ganancia"
+                                android:textSize="11sp"
+                                android:textColor="@color/on_primary"
+                                android:alpha="0.7" />
 
                             <TextView
                                 android:id="@+id/textTodayProfit"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="$0"
-                                android:textSize="20sp"
+                                android:textSize="22sp"
                                 android:textStyle="bold"
-                                android:textColor="#4CAF50"/>
+                                android:textColor="@color/on_primary" />
 
                         </LinearLayout>
 
+                        <!-- Promedio -->
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -189,29 +229,34 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="⏰ Promedio"
-                                android:textSize="14sp"
-                                android:alpha="0.7"/>
+                                android:text="Promedio"
+                                android:textSize="11sp"
+                                android:textColor="@color/on_primary"
+                                android:alpha="0.7" />
 
                             <TextView
                                 android:id="@+id/textAvgOrder"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="$0"
-                                android:textSize="20sp"
-                                android:textStyle="bold"/>
+                                android:textSize="22sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/on_primary" />
 
                         </LinearLayout>
 
                     </LinearLayout>
 
-                    <!-- Comparación con ayer -->
+                    <!-- Divisor -->
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#E0E0E0"
-                        android:layout_marginVertical="8dp"/>
+                        android:background="@color/on_primary"
+                        android:alpha="0.2"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="12dp" />
 
+                    <!-- Comparación vs ayer -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -223,16 +268,17 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="📈"
-                            android:textSize="20sp"
-                            android:layout_marginEnd="8dp"/>
+                            android:textSize="16sp"
+                            android:layout_marginEnd="6dp" />
 
                         <TextView
                             android:id="@+id/textComparison"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="vs ayer"
-                            android:textSize="14sp"
-                            android:textStyle="bold"/>
+                            android:textSize="13sp"
+                            android:textColor="@color/on_primary"
+                            android:textStyle="bold" />
 
                     </LinearLayout>
 
@@ -240,21 +286,28 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- RESUMEN SEMANA Y MES -->
+            <!-- ══════════════════════════════════════
+                 FILA: SEMANA + MES
+                 ══════════════════════════════════════ -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="16dp">
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp">
 
-                <!-- ESTA SEMANA -->
+                <!-- Esta semana -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    app:cardBackgroundColor="@color/card_background"
+                    app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
-                    app:cardCornerRadius="12dp"
-                    android:layout_marginEnd="8dp">
+                    app:strokeColor="@color/outline_variant"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -265,11 +318,12 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="📅 ESTA SEMANA"
-                            android:textSize="12sp"
+                            android:text="SEMANA"
+                            android:textSize="10sp"
                             android:textStyle="bold"
-                            android:alpha="0.7"
-                            android:layout_marginBottom="8dp"/>
+                            android:letterSpacing="0.1"
+                            android:textColor="@color/text_secondary"
+                            android:layout_marginBottom="8dp" />
 
                         <TextView
                             android:id="@+id/textWeekSales"
@@ -278,8 +332,8 @@
                             android:text="$0"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            android:textColor="?attr/colorPrimary"
-                            android:layout_marginBottom="4dp"/>
+                            android:textColor="@color/primary"
+                            android:layout_marginBottom="4dp" />
 
                         <TextView
                             android:id="@+id/textWeekProfit"
@@ -287,20 +341,23 @@
                             android:layout_height="wrap_content"
                             android:text="Ganancia: $0"
                             android:textSize="12sp"
-                            android:textColor="#4CAF50"/>
+                            android:textColor="@color/profit_positive" />
 
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- ESTE MES -->
+                <!-- Este mes -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    app:cardBackgroundColor="@color/card_background"
+                    app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
-                    app:cardCornerRadius="12dp"
-                    android:layout_marginStart="8dp">
+                    app:strokeColor="@color/outline_variant"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -311,11 +368,12 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="📆 ESTE MES"
-                            android:textSize="12sp"
+                            android:text="MES"
+                            android:textSize="10sp"
                             android:textStyle="bold"
-                            android:alpha="0.7"
-                            android:layout_marginBottom="8dp"/>
+                            android:letterSpacing="0.1"
+                            android:textColor="@color/text_secondary"
+                            android:layout_marginBottom="8dp" />
 
                         <TextView
                             android:id="@+id/textMonthSales"
@@ -324,8 +382,8 @@
                             android:text="$0"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            android:textColor="?attr/colorPrimary"
-                            android:layout_marginBottom="4dp"/>
+                            android:textColor="@color/primary"
+                            android:layout_marginBottom="4dp" />
 
                         <TextView
                             android:id="@+id/textMonthProfit"
@@ -333,7 +391,7 @@
                             android:layout_height="wrap_content"
                             android:text="Ganancia: $0"
                             android:textSize="12sp"
-                            android:textColor="#4CAF50"/>
+                            android:textColor="@color/profit_positive" />
 
                     </LinearLayout>
 
@@ -341,22 +399,32 @@
 
             </LinearLayout>
 
-            <!-- PENDIENTES -->
+            <!-- ══════════════════════════════════════
+                 COMANDAS ACTIVAS
+                 ══════════════════════════════════════ -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🚚 PENDIENTES"
-                android:textSize="18sp"
+                android:text="Comandas activas"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="8dp"/>
+                android:textColor="@color/text_secondary"
+                android:letterSpacing="0.05"
+                android:layout_marginStart="20dp"
+                android:layout_marginBottom="8dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardPending"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="@color/card_background"
+                app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                app:cardCornerRadius="12dp"
-                android:layout_marginBottom="16dp">
+                app:strokeColor="@color/outline_variant"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -364,6 +432,7 @@
                     android:orientation="horizontal"
                     android:padding="16dp">
 
+                    <!-- Pendientes -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -375,32 +444,34 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="⏳"
-                            android:textSize="32sp"/>
+                            android:textSize="28sp" />
 
                         <TextView
                             android:id="@+id/textPendingOrders"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textSize="28sp"
+                            android:textSize="32sp"
                             android:textStyle="bold"
-                            android:textColor="#FF9800"/>
+                            android:textColor="@color/status_pending" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Pendientes"
                             android:textSize="12sp"
-                            android:alpha="0.7"/>
+                            android:textColor="@color/text_secondary" />
 
                     </LinearLayout>
 
+                    <!-- Divisor vertical -->
                     <View
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
-                        android:background="#E0E0E0"
-                        android:layout_marginHorizontal="16dp"/>
+                        android:background="@color/outline_variant"
+                        android:layout_marginHorizontal="8dp" />
 
+                    <!-- En camino -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -412,23 +483,23 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="🚗"
-                            android:textSize="32sp"/>
+                            android:textSize="28sp" />
 
                         <TextView
                             android:id="@+id/textInTransitOrders"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textSize="28sp"
+                            android:textSize="32sp"
                             android:textStyle="bold"
-                            android:textColor="#2196F3"/>
+                            android:textColor="@color/status_in_transit" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="En camino"
                             android:textSize="12sp"
-                            android:alpha="0.7"/>
+                            android:textColor="@color/text_secondary" />
 
                     </LinearLayout>
 
@@ -436,135 +507,34 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ALERTAS -->
-            <LinearLayout
-                android:id="@+id/layoutAlerts"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚠️ ALERTAS"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp"/>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardElevation="2dp"
-                    app:cardCornerRadius="12dp"
-                    app:strokeColor="#FF5722"
-                    app:strokeWidth="2dp"
-                    android:layout_marginBottom="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginBottom="8dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="⚠️"
-                                android:textSize="24sp"
-                                android:layout_marginEnd="8dp"/>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Stock Bajo"
-                                    android:textSize="12sp"
-                                    android:alpha="0.7"/>
-
-                                <TextView
-                                    android:id="@+id/textLowStock"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="0 productos"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="#FF9800"/>
-
-                            </LinearLayout>
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="🔴"
-                                android:textSize="24sp"
-                                android:layout_marginEnd="8dp"/>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Stock Crítico"
-                                    android:textSize="12sp"
-                                    android:alpha="0.7"/>
-
-                                <TextView
-                                    android:id="@+id/textCriticalStock"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="0 productos"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold"
-                                    android:textColor="#F44336"/>
-
-                            </LinearLayout>
-
-                        </LinearLayout>
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-            </LinearLayout>
-
-            <!-- CAJA -->
+            <!-- ══════════════════════════════════════
+                 ESTADO DE CAJA
+                 ══════════════════════════════════════ -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="💵 CAJA"
-                android:textSize="18sp"
+                android:text="Estado de caja"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="8dp"/>
+                android:textColor="@color/text_secondary"
+                android:letterSpacing="0.05"
+                android:layout_marginStart="20dp"
+                android:layout_marginBottom="8dp" />
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCashStatus"
+                android:clickable="true"
+                android:focusable="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="@color/card_background"
+                app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
-                app:cardCornerRadius="12dp"
-                android:layout_marginBottom="16dp">
+                app:strokeColor="@color/outline_variant"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -577,9 +547,9 @@
                         android:id="@+id/iconCashStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="✅"
+                        android:text="⚠️"
                         android:textSize="32sp"
-                        android:layout_marginEnd="16dp"/>
+                        android:layout_marginEnd="16dp" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -592,17 +562,18 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="CAJA CERRADA"
-                            android:textSize="18sp"
-                            android:textStyle="bold"/>
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary" />
 
                         <TextView
                             android:id="@+id/textCashBalance"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Abrí caja para empezar"
-                            android:textSize="14sp"
-                            android:alpha="0.7"
-                            android:layout_marginTop="4dp"/>
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary"
+                            android:layout_marginTop="2dp" />
 
                     </LinearLayout>
 
@@ -610,37 +581,156 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- BOTÓN DE ACCIÓN RÁPIDA -->
+            <!-- ══════════════════════════════════════
+                 ALERTAS DE STOCK (visible solo si hay)
+                 ══════════════════════════════════════ -->
+            <LinearLayout
+                android:id="@+id/layoutAlerts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Alertas de stock"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_secondary"
+                    android:letterSpacing="0.05"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginBottom="8dp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="12dp"
+                    app:cardBackgroundColor="@color/card_background"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/alert_critical"
+                    app:strokeWidth="2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <!-- Stock bajo -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginBottom="10dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="⚠️"
+                                android:textSize="20sp"
+                                android:layout_marginEnd="10dp" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Stock bajo"
+                                android:textSize="13sp"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/textLowStock"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 productos"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/indicator_low" />
+
+                        </LinearLayout>
+
+                        <!-- Stock crítico -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="🔴"
+                                android:textSize="20sp"
+                                android:layout_marginEnd="10dp" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Stock crítico"
+                                android:textSize="13sp"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/textCriticalStock"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 productos"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/indicator_critical" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ══════════════════════════════════════
+                 BOTÓN CREAR PEDIDO RÁPIDO
+                 ══════════════════════════════════════ -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardQuickOrder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardElevation="4dp"
-                app:cardCornerRadius="12dp"
-                app:cardBackgroundColor="?attr/colorPrimary"
-                android:layout_marginBottom="16dp">
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardBackgroundColor="@color/primary"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:padding="16dp"
+                    android:padding="18dp"
                     android:gravity="center">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="➕"
-                        android:textSize="28sp"
-                        android:layout_marginEnd="12dp"/>
+                        android:textSize="24sp"
+                        android:layout_marginEnd="10dp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CREAR PEDIDO RÁPIDO"
-                        android:textSize="18sp"
+                        android:text="Crear pedido rápido"
+                        android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="@android:color/white"/>
+                        android:textColor="@color/on_primary" />
 
                 </LinearLayout>
 

@@ -5,18 +5,22 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.*
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
@@ -24,6 +28,7 @@ import com.google.android.material.chip.ChipGroup
 import com.locodesed.gestion.R
 import com.locodesed.gestion.data.model.DeliveryPricing
 import com.locodesed.gestion.data.model.Order
+import com.locodesed.gestion.ui.adapters.AddressOrderAdapter
 import com.locodesed.gestion.ui.viewmodel.OrderViewModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -43,7 +48,8 @@ class OrdersMapActivity : AppCompatActivity(), OnMapReadyCallback {
         DeliveryPricing.BASE_LONGITUDE
     )
 
-    private val orderMarkers = mutableMapOf<Long, Marker>()
+    // Mapa para agrupar por dirección exacta
+    private val addressGroups = mutableMapOf<String, MutableList<Order>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,7 +74,6 @@ class OrdersMapActivity : AppCompatActivity(), OnMapReadyCallback {
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
 
-        // Configurar mapa
         map.uiSettings.isZoomControlsEnabled = true
         map.uiSettings.isCompassEnabled = true
         map.uiSettings.isMyLocationButtonEnabled = false
@@ -79,17 +84,17 @@ class OrdersMapActivity : AppCompatActivity(), OnMapReadyCallback {
                 .position(baseLocation)
                 .title("🏪 Locos de Sed")
                 .snippet("San Juan 2901, Rosario")
-                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN))
+                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE))
         )
 
         // Centrar en Rosario
         map.moveCamera(CameraUpdateFactory.newLatLngZoom(baseLocation, 13f))
 
-        // Click en marcador
+        // Click en marcador - mostrar BottomSheet con historial
         map.setOnMarkerClickListener { marker ->
-            val orderId = marker.tag as? Long
-            if (orderId != null) {
-                showOrderBottomSheet(orderId)
+            val addressKey = marker.tag as? String
+            if (addressKey != null) {
+                showAddressBottomSheet(addressKey)
             }
             true
         }
@@ -123,7 +128,6 @@ class OrdersMapActivity : AppCompatActivity(), OnMapReadyCallback {
 
     private fun filterOrders() {
         val filteredOrders = if (currentFilter == "TODOS") {
-            // Mostrar solo pedidos de hoy para "TODOS"
             val startOfToday = getStartOfDay(System.currentTimeMillis())
             allOrders.filter { it.date >= startOfToday }
         } else {
@@ -135,31 +139,55 @@ class OrdersMapActivity : AppCompatActivity(), OnMapReadyCallback {
     }
 
     private fun updateMap(orders: List<Order>) {
-        // Limpiar marcadores anteriores
-        orderMarkers.values.forEach { it.remove() }
-        orderMarkers.clear()
+        // Limpiar marcadores anteriores (excepto el del local)
+        map.clear()
 
-        // Agregar nuevos marcadores
+        // Volver a poner el local
+        map.addMarker(
+            MarkerOptions()
+                .position(baseLocation)
+                .title("🏪 Locos de Sed")
+                .snippet("San Juan 2901, Rosario")
+                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE))
+        )
+
+        // Agrupar por dirección exacta (lat/lng con 5 decimales = ~1 metro)
+        addressGroups.clear()
+
         orders.forEach { order ->
-            val position = LatLng(order.latitude, order.longitude)
+            val latKey = String.format("%.5f", order.latitude)
+            val lngKey = String.format("%.5f", order.longitude)
+            val addressKey = "${latKey}_${lngKey}"
+
+            addressGroups.getOrPut(addressKey) { mutableListOf() }.add(order)
+        }
+
+        // Crear un marcador por dirección única con contador
+        addressGroups.forEach { (addressKey, ordersAtAddress) ->
+            val firstOrder = ordersAtAddress.first()
+            val position = LatLng(firstOrder.latitude, firstOrder.longitude)
+
+            // Contador total histórico (todos los tiempos)
+            val totalHistoricalCount = countHistoricalOrdersAtLocation(firstOrder.latitude, firstOrder.longitude)
+
+            // SIEMPRE usar marker con número
+            val markerIcon = createNumberedMarker(totalHistoricalCount, firstOrder.status)
+
             val marker = map.addMarker(
                 MarkerOptions()
                     .position(position)
-                    .title("Pedido #${order.id}")
-                    .snippet("${order.customerName} - ${order.status}")
-                    .icon(getMarkerIcon(order.status))
+                    .title("${ordersAtAddress.size} pedido${if (ordersAtAddress.size > 1) "s" else ""} aquí")
+                    .snippet("${firstOrder.customerAddress}\nTotal histórico: $totalHistoricalCount envíos")
+                    .icon(markerIcon)
             )
 
-            marker?.let {
-                it.tag = order.id
-                orderMarkers[order.id] = it
-            }
+            marker?.tag = addressKey
         }
 
-        // Ajustar cámara para mostrar todos los marcadores
+        // Ajustar cámara
         if (orders.isNotEmpty()) {
             val builder = LatLngBounds.Builder()
-            builder.include(baseLocation) // Incluir el local
+            builder.include(baseLocation)
             orders.forEach { order ->
                 builder.include(LatLng(order.latitude, order.longitude))
             }
@@ -167,114 +195,106 @@ class OrdersMapActivity : AppCompatActivity(), OnMapReadyCallback {
                 val bounds = builder.build()
                 map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 100))
             } catch (e: Exception) {
-                // Si falla, centrar en el local
                 map.animateCamera(CameraUpdateFactory.newLatLngZoom(baseLocation, 13f))
             }
         }
     }
 
-    private fun getMarkerIcon(status: String): BitmapDescriptor {
-        val hue = when (status) {
-            "PENDIENTE" -> BitmapDescriptorFactory.HUE_ORANGE
-            "EN_CAMINO" -> BitmapDescriptorFactory.HUE_YELLOW
-            "ENTREGADO" -> BitmapDescriptorFactory.HUE_GREEN
-            "CANCELADO" -> BitmapDescriptorFactory.HUE_RED
-            else -> BitmapDescriptorFactory.HUE_BLUE
+    // Contar pedidos históricos en la misma ubicación (todos los tiempos)
+    private fun countHistoricalOrdersAtLocation(lat: Double, lng: Double): Int {
+        val latKey = String.format("%.5f", lat)
+        val lngKey = String.format("%.5f", lng)
+
+        return allOrders.count { order ->
+            String.format("%.5f", order.latitude) == latKey &&
+                    String.format("%.5f", order.longitude) == lngKey
         }
-        return BitmapDescriptorFactory.defaultMarker(hue)
     }
 
-    private fun createCustomMarker(status: String): BitmapDescriptor {
-        val size = 80
+    // SIEMPRE crear marker con número, no importa si es 1 o 100
+    private fun createNumberedMarker(count: Int, status: String): BitmapDescriptor {
+        val size = 120
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        // Color según estado
-        paint.color = when (status) {
-            "PENDIENTE" -> Color.parseColor("#FF9800") // Amarillo
-            "EN_CAMINO" -> Color.parseColor("#FFC107") // Azul
-            "ENTREGADO" -> Color.parseColor("#4CAF50") // Verde
-            "CANCELADO" -> Color.parseColor("#F44336") // Rojo
-            else -> Color.parseColor("#2196F3") // Naranja
+        // Color según estado del pedido más reciente
+        val circlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        circlePaint.color = when (status) {
+            "PENDIENTE" -> Color.parseColor("#FF9800")   // Naranja
+            "EN_CAMINO" -> Color.parseColor("#FFC107")   // Amarillo
+            "ENTREGADO" -> Color.parseColor("#4CAF50")   // Verde
+            "CANCELADO" -> Color.parseColor("#F44336")   // Rojo
+            else -> Color.parseColor("#2196F3")          // Azul
         }
 
-        // Dibujar círculo
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 4, paint)
+        // Sombra
+        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        shadowPaint.color = Color.parseColor("#40000000")
+        canvas.drawCircle(size / 2f + 3, size / 2f + 3, size / 2f - 6, shadowPaint)
 
-        // Borde blanco
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 4f
-        paint.color = Color.WHITE
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 4, paint)
+        // Círculo de fondo
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 6, circlePaint)
+
+        // Borde blanco grueso
+        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        strokePaint.style = Paint.Style.STROKE
+        strokePaint.strokeWidth = 5f
+        strokePaint.color = Color.WHITE
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 6, strokePaint)
+
+        // Número grande centrado
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        textPaint.color = Color.WHITE
+        textPaint.textSize = when {
+            count >= 100 -> 42f
+            count >= 10 -> 50f
+            else -> 58f
+        }
+        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.isFakeBoldText = true
+
+        val text = if (count >= 1000) "999+" else count.toString()
+        val bounds = Rect()
+        textPaint.getTextBounds(text, 0, text.length, bounds)
+        canvas.drawText(text, size / 2f, size / 2f + bounds.height() / 2f - 2, textPaint)
 
         return BitmapDescriptorFactory.fromBitmap(bitmap)
     }
 
-    private fun showOrderBottomSheet(orderId: Long) {
-        val order = allOrders.find { it.id == orderId } ?: return
+    // BottomSheet que muestra TODOS los pedidos de esa dirección
+    private fun showAddressBottomSheet(addressKey: String) {
+        val ordersAtAddress = addressGroups[addressKey] ?: return
 
         val bottomSheet = BottomSheetDialog(this)
-        val view = layoutInflater.inflate(R.layout.bottom_sheet_order_map, null)
+        val view = layoutInflater.inflate(R.layout.bottom_sheet_address_history, null)
 
-        // Llenar información
-        view.findViewById<TextView>(R.id.textOrderNumber).text = "Pedido #${order.id}"
-        view.findViewById<TextView>(R.id.textCustomerName).text = order.customerName
-        view.findViewById<TextView>(R.id.textCustomerPhone).text = order.customerPhone
-        view.findViewById<TextView>(R.id.textCustomerAddress).text = order.customerAddress
-        view.findViewById<TextView>(R.id.textTotalAmount).text =
-            "$${String.format("%,.0f", order.totalAmount)}"
-        view.findViewById<TextView>(R.id.textStatus).text = order.status
+        // Título con dirección
+        val firstOrder = ordersAtAddress.first()
+        view.findViewById<TextView>(R.id.textAddressTitle).text =
+            firstOrder.customerAddress.ifEmpty { "Sin dirección" }
 
-        // Color del estado
-        val statusView = view.findViewById<TextView>(R.id.textStatus)
-        statusView.setBackgroundResource(
-            when (order.status) {
-                "PENDIENTE" -> R.drawable.status_badge_pending
-                "EN_CAMINO" -> R.drawable.status_badge_in_transit
-                "ENTREGADO" -> R.drawable.status_badge
-                "CANCELADO" -> R.drawable.status_badge_cancelled
-                else -> R.color.primary_dark
-            }
-        )
+        // Contador histórico
+        val totalCount = countHistoricalOrdersAtLocation(firstOrder.latitude, firstOrder.longitude)
+        view.findViewById<TextView>(R.id.textHistoryCount).text =
+            "$totalCount envíos totales a esta dirección"
 
-        // Fecha
-        val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-        view.findViewById<TextView>(R.id.textDate).text = dateFormat.format(Date(order.date))
+        // Lista de pedidos en esta dirección
+        val recyclerView = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerViewAddressOrders)
+        recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
 
-        // Distancia
-        val distance = DeliveryPricing.calculateDistance(
-            baseLocation.latitude, baseLocation.longitude,
-            order.latitude, order.longitude
-        )
-        view.findViewById<TextView>(R.id.textDistance).text =
-            "${String.format("%.2f", distance)} km del local"
-
-        // Botón ver detalle
-        view.findViewById<MaterialButton>(R.id.buttonViewDetail).setOnClickListener {
+        // Adapter simple para la lista
+        val adapter = AddressOrderAdapter(ordersAtAddress) { order ->
+            // Click en un pedido → ir al detalle
             val intent = Intent(this, OrderDetailActivity::class.java)
             intent.putExtra("ORDER_ID", order.id)
             startActivity(intent)
             bottomSheet.dismiss()
         }
+        recyclerView.adapter = adapter
 
-        // Botón navegar
-        view.findViewById<MaterialButton>(R.id.buttonNavigate).setOnClickListener {
-            openGoogleMapsNavigation(order.latitude, order.longitude, order.customerAddress)
-            bottomSheet.dismiss()
-        }
-
-        // Botón llamar
-        view.findViewById<MaterialButton>(R.id.buttonCall).setOnClickListener {
-            val intent = Intent(Intent.ACTION_DIAL).apply {
-                data = Uri.parse("tel:${order.customerPhone}")
-            }
-            startActivity(intent)
-        }
-
-        // Botón WhatsApp
-        view.findViewById<MaterialButton>(R.id.buttonWhatsApp).setOnClickListener {
-            openWhatsApp(order)
+        // Botón navegar a esta dirección
+        view.findViewById<MaterialButton>(R.id.buttonNavigateToAddress).setOnClickListener {
+            openGoogleMapsNavigation(firstOrder.latitude, firstOrder.longitude, firstOrder.customerAddress)
             bottomSheet.dismiss()
         }
 
@@ -290,35 +310,9 @@ class OrdersMapActivity : AppCompatActivity(), OnMapReadyCallback {
         if (intent.resolveActivity(packageManager) != null) {
             startActivity(intent)
         } else {
-            // Si no tiene Google Maps, abrir en navegador
             val browserUri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude")
             startActivity(Intent(Intent.ACTION_VIEW, browserUri))
         }
-    }
-
-    private fun openWhatsApp(order: Order) {
-        val message = """
-            🍺 *PEDIDO #${order.id}*
-       
-            Hola ${order.customerName}!          
-            Tu pedido está ${when(order.status) {
-            "PENDIENTE" -> "siendo preparado 📦"
-            "EN_CAMINO" -> "en camino 🚗"
-            "ENTREGADO" -> "entregado ✅"
-            else -> "en camino 🚗"
-        }}
-            
-            💰 Total: $${String.format("%,.0f", order.totalAmount)}
-            📍 Dirección: ${order.customerAddress}
-            
-            *Locos de Sed* 🍺
-        """.trimIndent()
-
-        val phoneNumber = order.customerPhone.replace("+", "").replace(" ", "")
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            data = Uri.parse("https://wa.me/$phoneNumber?text=${Uri.encode(message)}")
-        }
-        startActivity(intent)
     }
 
     private fun updateOrderCount(count: Int) {

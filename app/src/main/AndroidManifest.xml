@@ -12,11 +12,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
 
     <application
         android:name=".LocosDeSedApp"
@@ -28,13 +25,13 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.LocosDeSed"
-        tools:targetApi="31">
+        tools:targetApi="31"
+        android:usesCleartextTraffic="true">
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyBBQ8MfgGGYt2RAh3hWnteJENYfzp-LJow" />
+            android:value="AIzaSyD3cFwb0YfCFtt7qCnX3hHLyZaME5soMnA" />
 
-        <!-- Splash Screen como Activity Principal -->
         <activity
             android:name=".ui.activities.SplashActivity"
             android:exported="true"
@@ -45,7 +42,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Main Activity -->
         <activity
             android:name=".MainActivity"
             android:exported="false" />
@@ -54,7 +50,6 @@
             android:name=".ui.activities.OrderDetailActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Product Activities -->
         <activity
             android:name=".ui.activities.AddEditProductActivity"
             android:parentActivityName=".MainActivity" />
@@ -63,42 +58,34 @@
             android:name=".ui.activities.BarcodeScannerActivity"
             android:screenOrientation="portrait" />
 
-        <!-- Combo Activities -->
         <activity
             android:name=".ui.activities.AddEditComboActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Order Activities -->
         <activity
             android:name=".ui.activities.CreateOrderActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Supplier Activities -->
         <activity
             android:name=".ui.activities.SuppliersActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Purchase Activities -->
         <activity
             android:name=".ui.activities.PurchasesActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Waste Activities -->
         <activity
             android:name=".ui.activities.WastesActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Cash Register Activities -->
         <activity
             android:name=".ui.activities.CashRegisterActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Delivery Zone Activities -->
         <activity
             android:name=".ui.activities.DeliveryZonesActivity"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Settings Activity -->
         <activity
             android:name=".ui.activities.SettingsActivity"
             android:parentActivityName=".MainActivity" />
@@ -118,12 +105,17 @@
         <activity
             android:name=".ui.activities.OrdersMapActivity"
             android:exported="false"
-            android:label="Mapa de Pedidos"/>
+            android:label="Mapa de Pedidos" />
 
         <activity
             android:name=".ui.activities.ComboSimulatorActivity"
             android:exported="false"
-            android:label="Simulador de Combos"/>
+            android:label="Simulador de Combos" />
+
+        <activity
+            android:name=".ui.activities.PriceComparisonActivity"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.LocosDeSed" />
 
         <!-- File Provider -->
         <provider
@@ -134,7 +126,6 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
-
         </provider>
 
     </application>

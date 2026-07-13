@@ -1,65 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    item_order_item.xml  ·  Locos de Sed
+    Items dentro de CreateOrderActivity
+    USA @color/ — cambia automáticamente entre día y noche
+-->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_marginBottom="6dp"
+    app:cardBackgroundColor="@color/card_background"
+    app:cardCornerRadius="12dp"
     app:cardElevation="1dp"
-    app:cardCornerRadius="4dp">
+    app:strokeColor="@color/outline_variant"
+    app:strokeWidth="1dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:padding="12dp">
 
-        <TextView
-            android:id="@+id/textViewItemName"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/textViewQuantity"
-            tools:text="Fernet Branca 750ml" />
-
+        <!-- Cantidad pill -->
         <TextView
             android:id="@+id/textViewQuantity"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:gravity="center"
             android:textSize="14sp"
-            android:textColor="@color/text_primary"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/buttonRemove"
+            android:textStyle="bold"
+            android:textColor="@color/on_primary"
+            android:background="@color/primary"
+            android:layout_marginEnd="12dp"
             tools:text="x2" />
 
-        <TextView
-            android:id="@+id/textViewItemPrice"
-            android:layout_width="wrap_content"
+        <!-- Nombre y precio -->
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary"
-            app:layout_constraintTop_toBottomOf="@id/textViewItemName"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:text="$800 c/u" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
+            <TextView
+                android:id="@+id/textViewItemName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:maxLines="1"
+                android:ellipsize="end"
+                tools:text="Fernet Branca 750ml" />
+
+            <TextView
+                android:id="@+id/textViewItemPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary"
+                tools:text="$800 c/u" />
+
+        </LinearLayout>
+
+        <!-- Botón quitar -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonRemove"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="32dp"
             android:text="Quitar"
-            android:textSize="12sp"
-            android:minWidth="64dp"
-            android:textColor="@color/profit_negative"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:textSize="11sp"
+            android:textColor="@color/alert_critical"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:minWidth="0dp"
+            app:strokeColor="@color/alert_critical"
+            app:cornerRadius="8dp" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>
