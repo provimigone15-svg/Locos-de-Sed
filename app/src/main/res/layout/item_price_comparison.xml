@@ -84,7 +84,6 @@
 
         <!-- Imagen del Producto (A la derecha, centrada verticalmente) -->
 
-        <!-- Precio (Debajo de todo lo de arriba) -->
         <ImageView
             android:id="@+id/imgProducto"
             android:layout_width="80dp"
